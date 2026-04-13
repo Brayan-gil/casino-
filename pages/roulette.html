@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Royal Casino – Ruleta Europea</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #c9a84c; --gold-light: #f0d080; --gold-dark: #7a5c1e;
+      --green-felt: #0f6b2f; --green-dark: #084020;
+      --red: #c0392b; --black-num: #1a1a1a;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: #0a0a0a;
+      color: #e8dcc8;
+      font-family: 'Lato', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content:''; position:fixed; inset:0; z-index:0;
+      background: radial-gradient(ellipse at 50% 30%, rgba(15,107,47,0.15) 0%, transparent 60%),
+                  radial-gradient(ellipse at 0% 80%, rgba(139,0,0,0.12) 0%, transparent 50%),
+                  repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(201,168,76,0.012) 30px, rgba(201,168,76,0.012) 31px);
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: sticky; top:0; z-index:100;
+      background: rgba(5,5,5,0.96);
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      padding: 0 32px; display:flex; align-items:center; justify-content:space-between;
+      height: 64px; backdrop-filter: blur(20px);
+    }
+    .nav-logo { display:flex; align-items:center; gap:10px; }
+    .nav-logo span:first-child { font-size:24px; filter:drop-shadow(0 0 8px rgba(201,168,76,0.8)); }
+    .nav-logo span:last-child { font-family:'Cinzel',serif; font-size:18px; background:linear-gradient(135deg,var(--gold-light),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:3px; }
+    .nav-back { padding:8px 20px; background:none; border:1px solid rgba(201,168,76,0.25); border-radius:2px; color:rgba(201,168,76,0.6); font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; cursor:pointer; transition:all 0.3s; }
+    .nav-back:hover { color:var(--gold); border-color:var(--gold); }
+    .nav-balance { font-family:'Cinzel',serif; color:var(--gold); font-size:15px; }
+    .nav-balance span { font-size:11px; opacity:0.5; margin-right:4px; }
+
+    /* ─── MAIN LAYOUT ─── */
+    .game-container {
+      position: relative; z-index:1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 28px;
+      padding: 28px 32px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ─── WHEEL AREA ─── */
+    .wheel-area {
+      display: flex; flex-direction: column; gap: 20px;
+    }
+
+    .wheel-wrapper {
+      background: linear-gradient(160deg, rgba(10,40,15,0.7), rgba(5,5,5,0.95));
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 6px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(201,168,76,0.1);
+    }
+
+    .wheel-title {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 5px;
+      color: rgba(201,168,76,0.5);
+      text-transform: uppercase;
+    }
+
+    #rouletteCanvas {
+      display: block;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 8px rgba(201,168,76,0.15),
+        0 0 0 12px rgba(201,168,76,0.05),
+        0 30px 80px rgba(0,0,0,0.8),
+        0 0 60px rgba(10,60,20,0.3);
+      cursor: default;
+    }
+
+    .result-display {
+      text-align: center;
+      min-height: 72px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px;
+    }
+
+    .result-number {
+      font-family: 'Cinzel', serif;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1;
+      transition: all 0.4s;
+    }
+    .result-number.red  { color: #e74c3c; text-shadow: 0 0 30px rgba(231,76,60,0.6); }
+    .result-number.black{ color: #bbb; text-shadow: 0 0 20px rgba(180,180,180,0.4); }
+    .result-number.green{ color: #2ecc71; text-shadow: 0 0 30px rgba(46,204,113,0.6); }
+    .result-number.idle { color: rgba(201,168,76,0.25); font-size: 28px; letter-spacing: 3px; }
+
+    .result-label {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: rgba(201,168,76,0.4);
+      text-transform: uppercase;
+    }
+
+    /* ─── BETTING TABLE ─── */
+    .bet-table {
+      background: linear-gradient(160deg, rgba(8,40,15,0.8), rgba(5,5,5,0.95));
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .bet-table-title {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: rgba(201,168,76,0.5);
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .bet-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .bet-option {
+      padding: 11px 6px;
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 3px;
+      background: rgba(0,0,0,0.4);
+      color: rgba(232,220,200,0.6);
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .bet-option:hover { border-color: rgba(201,168,76,0.4); color: var(--gold); background: rgba(201,168,76,0.06); }
+    .bet-option.selected { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.12); box-shadow: 0 0 12px rgba(201,168,76,0.15); }
+    .bet-option.red-opt { border-color: rgba(192,57,43,0.3); }
+    .bet-option.red-opt:hover, .bet-option.red-opt.selected { border-color: #e74c3c; color: #e74c3c; background: rgba(231,76,60,0.1); box-shadow: 0 0 12px rgba(231,76,60,0.2); }
+    .bet-option.green-opt { border-color: rgba(46,204,113,0.3); }
+    .bet-option.green-opt:hover, .bet-option.green-opt.selected { border-color: #2ecc71; color: #2ecc71; background: rgba(46,204,113,0.1); }
+
+    /* ─── PANEL ─── */
+    .panel { display:flex; flex-direction:column; gap:20px; }
+
+    .panel-card {
+      background: linear-gradient(160deg, rgba(15,10,5,0.95), rgba(8,8,8,0.98));
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 6px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .panel-card::before { content:''; position:absolute; top:0; left:20%; right:20%; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+
+    .panel-title {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: rgba(201,168,76,0.5);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* Balance */
+    .balance-big {
+      font-family: 'Cinzel', serif;
+      font-size: 36px;
+      color: var(--gold);
+      text-align: center;
+      letter-spacing: 1px;
+      text-shadow: 0 0 20px rgba(201,168,76,0.3);
+      margin-bottom: 4px;
+    }
+    .balance-label { font-size: 10px; letter-spacing: 3px; color: rgba(201,168,76,0.3); text-align: center; text-transform: uppercase; }
+
+    /* Chips */
+    .chips-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:16px; }
+    .chip-btn {
+      width: 52px; height: 52px; border-radius: 50%;
+      border: 3px solid;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      user-select: none;
+    }
+    .chip-btn::before { content:''; position:absolute; inset:3px; border-radius:50%; border:1px dashed; opacity:0.4; }
+    .chip-btn:hover { transform: translateY(-3px) scale(1.08); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+    .chip-btn.active { transform: translateY(-4px) scale(1.1); }
+    .chip-btn::before { border-color: inherit; }
+
+    .chip-5   { background:#1a3a6b; border-color:#4a7ad4; color:#8ab0ff; }
+    .chip-5.active { box-shadow: 0 0 0 3px rgba(74,122,212,0.5), 0 8px 24px rgba(0,0,0,0.5); }
+    .chip-25  { background:#1a4d1a; border-color:#4aab4a; color:#80d880; }
+    .chip-25.active { box-shadow: 0 0 0 3px rgba(74,171,74,0.5), 0 8px 24px rgba(0,0,0,0.5); }
+    .chip-50  { background:#4d1a1a; border-color:#c04a4a; color:#ff8080; }
+    .chip-50.active { box-shadow: 0 0 0 3px rgba(192,74,74,0.5), 0 8px 24px rgba(0,0,0,0.5); }
+    .chip-100 { background:#3d2800; border-color:#c9a84c; color:#f0d080; }
+    .chip-100.active { box-shadow: 0 0 0 3px rgba(201,168,76,0.5), 0 8px 24px rgba(0,0,0,0.5); }
+    .chip-500 { background:#2a002a; border-color:#a04ab0; color:#e080f0; }
+    .chip-500.active { box-shadow: 0 0 0 3px rgba(160,74,176,0.5), 0 8px 24px rgba(0,0,0,0.5); }
+
+    /* Spin button */
+    .spin-btn {
+      width: 100%; padding: 18px;
+      background: linear-gradient(135deg, #a07010, var(--gold), #a07010);
+      border: none; border-radius: 3px;
+      color: #1a0f00;
+      font-family: 'Cinzel', serif;
+      font-size: 14px; font-weight: 700;
+      letter-spacing: 4px; text-transform: uppercase;
+      cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: all 0.3s;
+      box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+      margin-top: 4px;
+    }
+    .spin-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,0.25) 50%,transparent 70%); transform:translateX(-100%); transition:transform 0.5s; }
+    .spin-btn:hover::before { transform:translateX(100%); }
+    .spin-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,168,76,0.5); }
+    .spin-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+    .clear-btn {
+      width:100%; padding:10px;
+      background:none; border:1px solid rgba(201,168,76,0.2); border-radius:3px;
+      color:rgba(201,168,76,0.4); font-family:'Cinzel',serif; font-size:10px;
+      letter-spacing:3px; cursor:pointer; transition:all 0.3s; text-transform:uppercase;
+      margin-top:8px;
+    }
+    .clear-btn:hover { color:var(--gold); border-color:rgba(201,168,76,0.4); }
+
+    /* Current bet display */
+    .current-bet-row {
+      display:flex; justify-content:space-between; align-items:center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(201,168,76,0.08);
+    }
+    .bet-key { font-size:11px; letter-spacing:2px; color:rgba(201,168,76,0.4); text-transform:uppercase; }
+    .bet-val { font-family:'Cinzel',serif; font-size:14px; color:var(--gold); }
+
+    /* Win / Loss animation */
+    .win-toast {
+      position:fixed; top:80px; left:50%; transform:translateX(-50%) translateY(-20px);
+      background:linear-gradient(135deg,rgba(20,50,20,0.98),rgba(10,30,10,0.98));
+      border:1px solid rgba(46,204,113,0.5);
+      border-radius:4px; padding:20px 40px;
+      font-family:'Cinzel',serif; font-size:20px; color:#2ecc71;
+      letter-spacing:3px; text-align:center;
+      opacity:0; transition:all 0.4s; z-index:500;
+      box-shadow:0 10px 40px rgba(0,0,0,0.6), 0 0 30px rgba(46,204,113,0.2);
+    }
+    .win-toast.loss { background:linear-gradient(135deg,rgba(50,10,10,0.98),rgba(30,5,5,0.98)); border-color:rgba(231,76,60,0.5); color:#e74c3c; box-shadow:0 10px 40px rgba(0,0,0,0.6),0 0 30px rgba(231,76,60,0.2); }
+    .win-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* Stats row */
+    .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .stat-box { background:rgba(0,0,0,0.3); border:1px solid rgba(201,168,76,0.08); border-radius:3px; padding:12px; text-align:center; }
+    .stat-box .sv { font-family:'Cinzel',serif; font-size:18px; color:var(--gold); display:block; }
+    .stat-box .sk { font-size:9px; letter-spacing:2px; color:rgba(201,168,76,0.3); text-transform:uppercase; margin-top:3px; }
+
+    /* History */
+    .history-balls { display:flex; gap:6px; flex-wrap:wrap; min-height:28px; }
+    .hist-ball {
+      width:28px; height:28px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Cinzel',serif; font-size:9px; font-weight:700;
+      border:2px solid;
+    }
+    .hist-ball.red   { background:rgba(192,57,43,0.2); border-color:#c0392b; color:#e74c3c; }
+    .hist-ball.black { background:rgba(30,30,30,0.6); border-color:#555; color:#bbb; }
+    .hist-ball.green { background:rgba(46,204,113,0.15); border-color:#27ae60; color:#2ecc71; }
+
+    /* Spinner overlay */
+    .spin-overlay {
+      position:fixed; inset:0; z-index:400;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(0,0,0,0.4);
+      opacity:0; pointer-events:none; transition:opacity 0.3s;
+    }
+    .spin-overlay.active { opacity:1; pointer-events:all; }
+    .spin-overlay-text { font-family:'Cinzel',serif; font-size:16px; letter-spacing:6px; color:var(--gold); text-shadow:0 0 20px rgba(201,168,76,0.6); }
+
+    /* Responsive */
+    @media (max-width:1024px) {
+      .game-container { grid-template-columns:1fr; }
+      .panel { order:-1; }
+      .bet-grid { grid-template-columns:repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <span>♛</span>
+    <span>Royal Casino</span>
+  </div>
+  <button class="nav-back" onclick="window.location.href='lobby.html'">← Volver al Lobby</button>
+  <div class="nav-balance">
+    <span>Balance:</span>$<span id="navBalance">5,000.00</span>
+  </div>
+</nav>
+
+<div class="game-container">
+
+  <!-- ─── WHEEL COLUMN ─── -->
+  <div class="wheel-area">
+    <div class="wheel-wrapper">
+      <div class="wheel-title">Ruleta Europea · 37 Números</div>
+      <canvas id="rouletteCanvas" width="520" height="520"></canvas>
+      <div class="result-display">
+        <div class="result-number idle" id="resultNum">GIRAR</div>
+        <div class="result-label" id="resultLabel">Selecciona apuesta y presiona girar</div>
+      </div>
+    </div>
+
+    <!-- Betting table -->
+    <div class="bet-table">
+      <div class="bet-table-title">Mesa de Apuestas</div>
+      <div class="bet-grid" id="betGrid"></div>
+    </div>
+  </div>
+
+  <!-- ─── PANEL ─── -->
+  <div class="panel">
+
+    <!-- Balance -->
+    <div class="panel-card">
+      <div class="panel-title">Balance</div>
+      <div class="balance-big">$<span id="balanceDisplay">5,000.00</span></div>
+      <div class="balance-label">Fichas Disponibles</div>
+      <div class="chips-row" id="chipsRow"></div>
+    </div>
+
+    <!-- Bet summary -->
+    <div class="panel-card">
+      <div class="panel-title">Apuesta Actual</div>
+      <div class="current-bet-row">
+        <span class="bet-key">Tipo</span>
+        <span class="bet-val" id="betTypeDisplay">—</span>
+      </div>
+      <div class="current-bet-row">
+        <span class="bet-key">Monto</span>
+        <span class="bet-val">$<span id="betAmountDisplay">0</span></span>
+      </div>
+      <div class="current-bet-row" style="border:none">
+        <span class="bet-key">Pago</span>
+        <span class="bet-val" id="payoutDisplay">—</span>
+      </div>
+      <button class="spin-btn" id="spinBtn" onclick="doSpin()">🎡 Girar Ruleta</button>
+      <button class="clear-btn" onclick="clearBet()">Limpiar Apuesta</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="panel-card">
+      <div class="panel-title">Estadísticas</div>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="sv" id="statSpins">0</span><span class="sk">Giros</span></div>
+        <div class="stat-box"><span class="sv" id="statWins">0</span><span class="sk">Victorias</span></div>
+        <div class="stat-box"><span class="sv" id="statWinRate">0%</span><span class="sk">Tasa</span></div>
+        <div class="stat-box"><span class="sv" id="statNet">$0</span><span class="sk">Neto</span></div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="panel-card">
+      <div class="panel-title">Últimos Resultados</div>
+      <div class="history-balls" id="historyBalls">
+        <span style="font-size:11px;color:rgba(201,168,76,0.25);letter-spacing:2px">— Sin resultados —</span>
+      </div>
+    </div>
+
+  </div><!-- /panel -->
+</div>
+
+<!-- Win/Loss toast -->
+<div class="win-toast" id="winToast"></div>
+
+<!-- Spin overlay -->
+<div class="spin-overlay" id="spinOverlay">
+  <div class="spin-overlay-text" id="spinOverlayText">Girando...</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//  DATOS DE RULETA EUROPEA
+// ════════════════════════════════════════════════════════════════
+
+const WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const TOTAL = WHEEL_ORDER.length; // 37
+
+function numColor(n) {
+  if (n === 0) return 'green';
+  return RED_NUMS.has(n) ? 'red' : 'black';
+}
+
+// ════════════════════════════════════════════════════════════════
+//  ESTADO DEL JUEGO
+// ════════════════════════════════════════════════════════════════
+
+const state = {
+  balance: 5000,
+  betAmount: 0,
+  betType: null,
+  chipValue: 25,
+  spinning: false,
+  totalSpins: 0,
+  totalWins: 0,
+  netProfit: 0,
+  history: []
+};
+
+const BET_OPTIONS = [
+  { id:'rouge',  label:'🔴 Rojo',  payout:'1:1', check: n => n!==0 && RED_NUMS.has(n), cls:'red-opt' },
+  { id:'noir',   label:'⚫ Negro', payout:'1:1', check: n => n!==0 && !RED_NUMS.has(n), cls:'' },
+  { id:'pair',   label:'Par',      payout:'1:1', check: n => n!==0 && n%2===0, cls:'' },
+  { id:'impair', label:'Impar',    payout:'1:1', check: n => n!==0 && n%2===1, cls:'' },
+  { id:'low',    label:'1–18',     payout:'1:1', check: n => n>=1 && n<=18, cls:'' },
+  { id:'high',   label:'19–36',    payout:'1:1', check: n => n>=19 && n<=36, cls:'' },
+  { id:'d1',     label:'1ª Doc',   payout:'2:1', check: n => n>=1 && n<=12,  cls:'' },
+  { id:'d2',     label:'2ª Doc',   payout:'2:1', check: n => n>=13 && n<=24, cls:'' },
+  { id:'d3',     label:'3ª Doc',   payout:'2:1', check: n => n>=25 && n<=36, cls:'' },
+  { id:'zero',   label:'🟢 Cero',  payout:'35:1',check: n => n===0, cls:'green-opt' },
+  { id:'col1',   label:'Col 1',    payout:'2:1', check: n => n>0 && n%3===1, cls:'' },
+  { id:'col2',   label:'Col 2',    payout:'2:1', check: n => n>0 && n%3===2, cls:'' },
+];
+
+function getMultiplier(id) {
+  const p = BET_OPTIONS.find(o=>o.id===id)?.payout || '1:1';
+  return parseInt(p.split(':')[0]);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  CANVAS & FÍSICA
+// ════════════════════════════════════════════════════════════════
+
+const canvas = document.getElementById('rouletteCanvas');
+const ctx = canvas.getContext('2d');
+const CX = canvas.width / 2;
+const CY = canvas.height / 2;
+
+// Radii (px)
+const R_OUTER  = 250;  // outer wood ring
+const R_METAL1 = 236;  // outer metal band
+const R_POCKETS= 216;  // pocket outer edge
+const R_POCKET_IN = 145; // pocket inner edge (cone)
+const R_CONE   = 130;  // cone disk
+const R_HUB    = 38;   // center hub
+
+// Wheel physics
+let wheelAngle    = 0;   // current wheel rotation (radians)
+let wheelVelocity = 0;   // radians/frame
+let ballAngle     = 0;   // ball position on wheel (radians) — world space
+let ballRadius    = 228; // ball orbit radius (px) — changes during drop
+let ballVelocity  = 0;   // ball angular velocity (radians/frame) — opposite to wheel
+let isSpinning    = false;
+let spinPhase     = 'idle'; // 'idle' | 'spinning' | 'dropping' | 'settling' | 'done'
+let winningSlot   = 0;  // index into WHEEL_ORDER
+let settleFrames  = 0;
+let totalFrames   = 0;
+let SPIN_FRAMES   = 300; // ~5s at 60fps
+
+// ────────────────────────────────────────────────────────────────
+//  DRAW WHEEL
+// ────────────────────────────────────────────────────────────────
+
+function drawWheel() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Shadow below wheel
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.8)';
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 10;
+  ctx.beginPath(); ctx.arc(CX, CY, R_OUTER, 0, Math.PI*2); ctx.fillStyle = '#000'; ctx.fill();
+  ctx.restore();
+
+  // ── Outer wood rim ──
+  const woodGrad = ctx.createRadialGradient(CX, CY, R_POCKETS, CX, CY, R_OUTER);
+  woodGrad.addColorStop(0, '#5a3410');
+  woodGrad.addColorStop(0.4, '#7a4a18');
+  woodGrad.addColorStop(0.7, '#9a6020');
+  woodGrad.addColorStop(1, '#4a2808');
+  ctx.beginPath(); ctx.arc(CX, CY, R_OUTER, 0, Math.PI*2);
+  ctx.fillStyle = woodGrad; ctx.fill();
+
+  // Wood ring shine
+  ctx.beginPath(); ctx.arc(CX, CY, R_OUTER - 4, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(201,168,76,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(CX, CY, R_METAL1 + 2, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(201,168,76,0.3)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // ── Metal separator band ──
+  ctx.save();
+  const metalGrad = ctx.createRadialGradient(CX, CY, R_METAL1-4, CX, CY, R_METAL1+2);
+  metalGrad.addColorStop(0, '#c9a84c');
+  metalGrad.addColorStop(0.5, '#f0d080');
+  metalGrad.addColorStop(1, '#7a5c1e');
+  ctx.beginPath(); ctx.arc(CX, CY, R_METAL1, 0, Math.PI*2);
+  ctx.strokeStyle = metalGrad; ctx.lineWidth = 6; ctx.stroke();
+  ctx.restore();
+
+  // ── Pocket sections (rotated with wheelAngle) ──
+  ctx.save();
+  ctx.translate(CX, CY);
+  ctx.rotate(wheelAngle);
+
+  const sliceAngle = (Math.PI * 2) / TOTAL;
+
+  for (let i = 0; i < TOTAL; i++) {
+    const angle = i * sliceAngle - sliceAngle / 2;
+    const num = WHEEL_ORDER[i];
+    const col = numColor(num);
+
+    // Pocket fill
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, R_POCKETS, angle, angle + sliceAngle);
+    ctx.closePath();
+
+    if (col === 'green') ctx.fillStyle = '#0a6a1e';
+    else if (col === 'red') ctx.fillStyle = '#a01010';
+    else ctx.fillStyle = '#111111';
+    ctx.fill();
+
+    // Pocket divider (pin/fret)
+    ctx.beginPath();
+    ctx.moveTo(
+      Math.cos(angle) * R_POCKET_IN,
+      Math.sin(angle) * R_POCKET_IN
+    );
+    ctx.lineTo(
+      Math.cos(angle) * R_POCKETS,
+      Math.sin(angle) * R_POCKETS
+    );
+    ctx.strokeStyle = 'rgba(201,168,76,0.7)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Small gold dot at outer pocket edge (fret head)
+    const dotX = Math.cos(angle) * (R_POCKETS - 5);
+    const dotY = Math.sin(angle) * (R_POCKETS - 5);
+    ctx.beginPath(); ctx.arc(dotX, dotY, 2.5, 0, Math.PI*2);
+    ctx.fillStyle = '#f0d080'; ctx.fill();
+
+    // Number label
+    ctx.save();
+    const midAngle = angle + sliceAngle / 2;
+    const labelR = (R_POCKET_IN + R_POCKETS) / 2 + 12;
+    ctx.translate(Math.cos(midAngle) * labelR, Math.sin(midAngle) * labelR);
+    ctx.rotate(midAngle + Math.PI / 2);
+    ctx.font = 'bold 11px "Cinzel", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // Outline
+    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+    ctx.lineWidth = 3;
+    ctx.strokeText(String(num), 0, 0);
+    // Fill
+    ctx.fillStyle = (col === 'green') ? '#80ffb0' : '#ffffff';
+    ctx.fillText(String(num), 0, 0);
+    ctx.restore();
+  }
+
+  // ── Inner cone disk ──
+  ctx.beginPath(); ctx.arc(0, 0, R_POCKET_IN, 0, Math.PI*2);
+  ctx.fillStyle = '#3a2010'; ctx.fill();
+
+  // Inner cone gradient (3D dome effect)
+  const coneGrad = ctx.createRadialGradient(-15, -15, 0, 0, 0, R_CONE);
+  coneGrad.addColorStop(0, 'rgba(160,120,60,0.5)');
+  coneGrad.addColorStop(0.6, 'rgba(80,50,15,0.3)');
+  coneGrad.addColorStop(1, 'rgba(20,10,0,0)');
+  ctx.beginPath(); ctx.arc(0, 0, R_POCKET_IN, 0, Math.PI*2);
+  ctx.fillStyle = coneGrad; ctx.fill();
+
+  // Cone decorative spokes
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * R_HUB + 4, Math.sin(a) * R_HUB + 4);
+    ctx.lineTo(Math.cos(a) * R_CONE, Math.sin(a) * R_CONE);
+    ctx.strokeStyle = 'rgba(201,168,76,0.25)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // ── Center Hub ──
+  const hubGrad = ctx.createRadialGradient(-8, -8, 0, 0, 0, R_HUB);
+  hubGrad.addColorStop(0, '#f0d080');
+  hubGrad.addColorStop(0.3, '#c9a84c');
+  hubGrad.addColorStop(0.7, '#7a5c1e');
+  hubGrad.addColorStop(1, '#4a3810');
+
+  ctx.beginPath(); ctx.arc(0, 0, R_HUB, 0, Math.PI*2);
+  ctx.fillStyle = hubGrad; ctx.fill();
+
+  ctx.beginPath(); ctx.arc(0, 0, R_HUB, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(255,220,100,0.6)'; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // Hub inner ring
+  ctx.beginPath(); ctx.arc(0, 0, R_HUB - 8, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(255,220,100,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+
+  // Hub center bolt
+  ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI*2);
+  ctx.fillStyle = '#e0c060'; ctx.fill();
+  ctx.strokeStyle = '#7a5c1e'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  ctx.restore();
+
+  // ── Ball ──
+  drawBall();
+
+  // ── Top pointer / marker ──
+  drawMarker();
+}
+
+// ────────────────────────────────────────────────────────────────
+//  DRAW BALL  (fixed-world position: ballAngle in world space)
+// ────────────────────────────────────────────────────────────────
+
+function drawBall() {
+  const bx = CX + Math.cos(ballAngle) * ballRadius;
+  const by = CY + Math.sin(ballAngle) * ballRadius;
+  const br = 8;
+
+  // Shadow
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.7)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetX = 2;
+  ctx.shadowOffsetY = 3;
+
+  // Ball body
+  const ballGrad = ctx.createRadialGradient(bx - br*0.35, by - br*0.35, br*0.05, bx, by, br);
+  ballGrad.addColorStop(0, '#ffffee');
+  ballGrad.addColorStop(0.25, '#f0e0a0');
+  ballGrad.addColorStop(0.6, '#c9a84c');
+  ballGrad.addColorStop(0.85, '#7a5c1e');
+  ballGrad.addColorStop(1, '#3a2808');
+
+  ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI*2);
+  ctx.fillStyle = ballGrad; ctx.fill();
+  ctx.restore();
+
+  // Specular highlight
+  ctx.beginPath(); ctx.arc(bx - br*0.3, by - br*0.3, br*0.25, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+}
+
+// ────────────────────────────────────────────────────────────────
+//  TOP MARKER (fixed, points to winning number)
+// ────────────────────────────────────────────────────────────────
+
+function drawMarker() {
+  // Triangle pointer at top
+  ctx.save();
+  ctx.translate(CX, CY - R_OUTER + 6);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-8, -14);
+  ctx.lineTo(8, -14);
+  ctx.closePath();
+  ctx.fillStyle = '#f0d080';
+  ctx.strokeStyle = '#7a5c1e';
+  ctx.lineWidth = 1.5;
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ════════════════════════════════════════════════════════════════
+//  ANIMATION LOOP
+// ════════════════════════════════════════════════════════════════
+
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+function easeInQuad(t)   { return t * t; }
+
+let animId = null;
+let spinStartVel = 0;
+let ballStartVel = 0;
+let dropStartFrame = 0;
+
+function animate() {
+  animId = requestAnimationFrame(animate);
+  totalFrames++;
+
+  if (spinPhase === 'spinning') {
+    // Progress 0→1 over SPIN_FRAMES
+    const progress = Math.min(totalFrames / SPIN_FRAMES, 1);
+
+    // Wheel slows down using ease-out
+    const ease = easeOutCubic(progress);
+    wheelVelocity = spinStartVel * (1 - ease * 0.92);
+    wheelAngle += wheelVelocity;
+
+    // Ball moves OPPOSITE to wheel, also slows but faster
+    const ballEase = easeOutCubic(progress * 1.3 > 1 ? 1 : progress * 1.3);
+    ballVelocity = ballStartVel * (1 - ballEase * 0.85);
+    ballAngle += ballVelocity;
+
+    // Ball stays on outer track
+    ballRadius = R_POCKETS + 16 - 2 * easeInQuad(progress * 0.5);
+
+    if (progress >= 1) {
+      spinPhase = 'dropping';
+      dropStartFrame = totalFrames;
+    }
+
+  } else if (spinPhase === 'dropping') {
+    // Drop phase: ball falls inward toward pockets
+    const elapsed = totalFrames - dropStartFrame;
+    const DROP_FRAMES = 120;
+    const dp = Math.min(elapsed / DROP_FRAMES, 1);
+
+    // Ball continues to rotate but decelerates fast
+    ballVelocity *= 0.97;
+    ballAngle += ballVelocity;
+
+    // Ball spirals inward
+    ballRadius = (R_POCKETS + 16) - dp * (R_POCKETS + 16 - (R_POCKET_IN + 18));
+
+    // Wheel still has residual movement
+    wheelVelocity *= 0.985;
+    wheelAngle += wheelVelocity;
+
+    if (dp >= 1) {
+      spinPhase = 'settling';
+      settleFrames = 0;
+      // Lock ball into winning pocket
+      snapBallToPocket();
+    }
+
+  } else if (spinPhase === 'settling') {
+    settleFrames++;
+    // Wheel gently stops
+    wheelVelocity *= 0.94;
+    wheelAngle += wheelVelocity;
+
+    // Smoothly snap ball to pocket in wheel-relative coords
+    const targetWorldAngle = wheelAngle + (winningSlot / TOTAL) * Math.PI * 2 + Math.PI * 2 / TOTAL / 2;
+    let diff = targetWorldAngle - ballAngle;
+    // Normalize diff to [-π, π]
+    while (diff > Math.PI)  diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    ballAngle += diff * 0.12;
+    ballRadius += (R_POCKET_IN + 22 - ballRadius) * 0.1;
+
+    if (settleFrames > 60 && Math.abs(wheelVelocity) < 0.0003) {
+      spinPhase = 'done';
+      onSpinComplete();
+    }
+
+  } else if (spinPhase === 'idle') {
+    // Idle: slow gentle rotation
+    wheelAngle += 0.003;
+    ballAngle  += 0.003;
+  }
+
+  drawWheel();
+}
+
+function snapBallToPocket() {
+  // Find which pocket the ball is currently closest to (in wheel-relative coords)
+  // ball world angle - wheel angle = ball angle on wheel
+  let relAngle = ballAngle - wheelAngle;
+  // Normalize to [0, 2π]
+  while (relAngle < 0) relAngle += Math.PI * 2;
+  while (relAngle >= Math.PI * 2) relAngle -= Math.PI * 2;
+
+  const sliceAngle = (Math.PI * 2) / TOTAL;
+  // Map to pocket index (slices start at -half-slice)
+  let slot = Math.round(relAngle / sliceAngle) % TOTAL;
+  if (slot < 0) slot += TOTAL;
+
+  winningSlot = slot;
+}
+
+// ════════════════════════════════════════════════════════════════
+//  SPIN TRIGGER
+// ════════════════════════════════════════════════════════════════
+
+function doSpin() {
+  if (state.spinning) return;
+  if (state.betAmount <= 0 || !state.betType) {
+    shakeBtn(); return;
+  }
+  if (state.betAmount > state.balance) {
+    showToast('Saldo insuficiente', true); return;
+  }
+
+  // Deduct bet
+  state.balance -= state.betAmount;
+  updateBalanceDisplay();
+
+  state.spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('spinOverlay').classList.add('active');
+  document.getElementById('spinOverlayText').textContent = 'Girando...';
+
+  // Choose winning number
+  winningSlot = Math.floor(Math.random() * TOTAL);
+
+  // Set velocities — wheel clockwise, ball counter-clockwise (realistic!)
+  spinStartVel = 0.22 + Math.random() * 0.06;  // wheel speed (radians/frame)
+  ballStartVel = -(0.18 + Math.random() * 0.05); // ball opposite direction
+
+  wheelVelocity = spinStartVel;
+  ballVelocity  = ballStartVel;
+  ballRadius    = R_POCKETS + 16;
+
+  // Place ball at random starting position on track
+  ballAngle = Math.random() * Math.PI * 2;
+
+  totalFrames = 0;
+  SPIN_FRAMES = 280 + Math.floor(Math.random() * 60); // ~4.7-5.7s
+  spinPhase = 'spinning';
+
+  // Update UI
+  document.getElementById('resultNum').className = 'result-number idle';
+  document.getElementById('resultNum').textContent = '...';
+  document.getElementById('resultLabel').textContent = 'Girando la ruleta...';
+}
+
+function onSpinComplete() {
+  const winNum   = WHEEL_ORDER[winningSlot];
+  const col      = numColor(winNum);
+  const betOpt   = BET_OPTIONS.find(o => o.id === state.betType);
+  const won      = betOpt ? betOpt.check(winNum) : false;
+  const mult     = getMultiplier(state.betType);
+  const payout   = won ? state.betAmount * (mult + 1) : 0;
+
+  state.balance += payout;
+  state.totalSpins++;
+  if (won) state.totalWins++;
+  state.netProfit += payout - state.betAmount;
+
+  // UI result
+  const rEl = document.getElementById('resultNum');
+  rEl.className = `result-number ${col}`;
+  rEl.textContent = winNum;
+  document.getElementById('resultLabel').textContent =
+    `${col === 'red' ? '🔴 Rojo' : col === 'black' ? '⚫ Negro' : '🟢 Verde'} · ${winNum % 2 === 0 && winNum !== 0 ? 'Par' : winNum !== 0 ? 'Impar' : '—'}`;
+
+  updateBalanceDisplay();
+  updateStats();
+  addHistory(winNum, col);
+  document.getElementById('spinOverlay').classList.remove('active');
+
+  if (won) {
+    showToast(`¡GANASTE! +$${formatNum(payout - state.betAmount)}`, false);
+  } else {
+    showToast(`Perdiste -$${formatNum(state.betAmount)}`, true);
+  }
+
+  state.spinning = false;
+  document.getElementById('spinBtn').disabled = false;
+
+  setTimeout(() => { spinPhase = 'idle'; }, 1500);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  BET UI
+// ════════════════════════════════════════════════════════════════
+
+function buildBetGrid() {
+  const grid = document.getElementById('betGrid');
+  BET_OPTIONS.forEach(opt => {
+    const el = document.createElement('div');
+    el.className = `bet-option ${opt.cls || ''}`;
+    el.dataset.id = opt.id;
+    el.innerHTML = `<div>${opt.label}</div><div style="font-size:8px;opacity:0.5;margin-top:3px">${opt.payout}</div>`;
+    el.onclick = () => selectBet(opt.id);
+    grid.appendChild(el);
+  });
+}
+
+function selectBet(id) {
+  if (state.spinning) return;
+  state.betType = id;
+  document.querySelectorAll('.bet-option').forEach(el => el.classList.remove('selected'));
+  document.querySelector(`.bet-option[data-id="${id}"]`)?.classList.add('selected');
+  document.getElementById('betTypeDisplay').textContent = BET_OPTIONS.find(o=>o.id===id)?.label || '—';
+  updatePayoutDisplay();
+}
+
+function buildChips() {
+  const chips = [
+    { val:5, label:'$5', cls:'chip-5' },
+    { val:25, label:'$25', cls:'chip-25' },
+    { val:50, label:'$50', cls:'chip-50' },
+    { val:100, label:'$100', cls:'chip-100' },
+    { val:500, label:'$500', cls:'chip-500' },
+  ];
+  const row = document.getElementById('chipsRow');
+  chips.forEach(c => {
+    const el = document.createElement('div');
+    el.className = `chip-btn ${c.cls}${state.chipValue === c.val ? ' active' : ''}`;
+    el.dataset.val = c.val;
+    el.innerHTML = c.label;
+    el.title = `Añadir $${c.val}`;
+    el.onclick = () => addChip(c.val, el);
+    row.appendChild(el);
+  });
+}
+
+function addChip(val, el) {
+  if (state.spinning) return;
+  if (state.betAmount + val > state.balance) { showToast('Saldo insuficiente', true); return; }
+  state.chipValue = val;
+  document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  state.betAmount += val;
+  document.getElementById('betAmountDisplay').textContent = formatNum(state.betAmount);
+  updatePayoutDisplay();
+}
+
+function clearBet() {
+  if (state.spinning) return;
+  state.betAmount = 0;
+  state.betType = null;
+  document.getElementById('betAmountDisplay').textContent = '0';
+  document.getElementById('betTypeDisplay').textContent = '—';
+  document.getElementById('payoutDisplay').textContent = '—';
+  document.querySelectorAll('.bet-option').forEach(el => el.classList.remove('selected'));
+}
+
+function updatePayoutDisplay() {
+  if (!state.betType || state.betAmount <= 0) { document.getElementById('payoutDisplay').textContent = '—'; return; }
+  const mult = getMultiplier(state.betType);
+  document.getElementById('payoutDisplay').textContent = `$${formatNum(state.betAmount * mult)} (${mult}:1)`;
+}
+
+// ════════════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════════════
+
+function formatNum(n) { return Math.abs(n).toLocaleString('es-CO', {minimumFractionDigits:0, maximumFractionDigits:0}); }
+
+function updateBalanceDisplay() {
+  const s = formatNum(state.balance);
+  document.getElementById('balanceDisplay').textContent = s;
+  document.getElementById('navBalance').textContent = s;
+}
+
+function updateStats() {
+  document.getElementById('statSpins').textContent   = state.totalSpins;
+  document.getElementById('statWins').textContent    = state.totalWins;
+  const rate = state.totalSpins > 0 ? Math.round(state.totalWins / state.totalSpins * 100) : 0;
+  document.getElementById('statWinRate').textContent  = rate + '%';
+  const net = state.netProfit;
+  const el = document.getElementById('statNet');
+  el.textContent = (net >= 0 ? '+' : '-') + '$' + formatNum(net);
+  el.style.color = net >= 0 ? '#2ecc71' : '#e74c3c';
+}
+
+function addHistory(num, col) {
+  state.history.unshift({ num, col });
+  if (state.history.length > 18) state.history.pop();
+  const container = document.getElementById('historyBalls');
+  container.innerHTML = '';
+  state.history.forEach(h => {
+    const b = document.createElement('div');
+    b.className = `hist-ball ${h.col}`;
+    b.textContent = h.num;
+    container.appendChild(b);
+  });
+}
+
+function showToast(msg, isLoss) {
+  const t = document.getElementById('winToast');
+  t.textContent = msg;
+  t.className = 'win-toast' + (isLoss ? ' loss' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function shakeBtn() {
+  const btn = document.getElementById('spinBtn');
+  btn.style.transform = 'translateX(-4px)';
+  setTimeout(() => btn.style.transform = 'translateX(4px)', 80);
+  setTimeout(() => btn.style.transform = 'translateX(-3px)', 160);
+  setTimeout(() => btn.style.transform = '', 240);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════════════
+
+buildBetGrid();
+buildChips();
+updateStats();
+
+// Start idle animation
+spinPhase = 'idle';
+animate();
+</script>
+</body>
+</html>

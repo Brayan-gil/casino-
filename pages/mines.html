@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Royal Casino – Campo Minado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --gold:#c9a84c; --gold-light:#f0d080; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#080808; color:#e8dcc8; font-family:'Lato',sans-serif; min-height:100vh; }
+    body::before { content:''; position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 40%, rgba(0,60,60,0.15) 0%, transparent 60%); }
+    nav { position:sticky; top:0; z-index:100; background:rgba(5,5,5,0.96); border-bottom:1px solid rgba(201,168,76,0.2); padding:0 32px; display:flex; align-items:center; justify-content:space-between; height:64px; backdrop-filter:blur(20px); }
+    .nav-logo { display:flex; align-items:center; gap:10px; }
+    .nav-logo span:first-child { font-size:24px; }
+    .nav-logo span:last-child { font-family:'Cinzel',serif; font-size:18px; background:linear-gradient(135deg,var(--gold-light),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:3px; }
+    .nav-back { padding:8px 20px; background:none; border:1px solid rgba(201,168,76,0.25); border-radius:2px; color:rgba(201,168,76,0.6); font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; cursor:pointer; transition:all 0.3s; }
+    .nav-back:hover { color:var(--gold); border-color:var(--gold); }
+    .nav-balance { font-family:'Cinzel',serif; color:var(--gold); font-size:15px; }
+
+    .wrap { position:relative; z-index:1; max-width:680px; margin:0 auto; padding:32px 24px; }
+    .title { font-family:'Cinzel',serif; font-size:28px; color:var(--gold); text-align:center; letter-spacing:5px; margin-bottom:32px; }
+
+    .mines-panel { background:linear-gradient(160deg,rgba(5,20,20,0.97),rgba(8,8,8,0.99)); border:2px solid rgba(201,168,76,0.2); border-radius:16px; padding:28px; box-shadow:0 30px 80px rgba(0,0,0,0.8); }
+
+    /* Settings row */
+    .settings-row { display:flex; gap:20px; align-items:center; justify-content:center; margin-bottom:24px; flex-wrap:wrap; }
+    .setting-box { text-align:center; }
+    .set-label { font-size:10px; letter-spacing:2px; color:rgba(201,168,76,0.4); text-transform:uppercase; margin-bottom:6px; }
+    .set-val { font-family:'Cinzel',serif; font-size:22px; color:var(--gold); }
+    .set-ctrl { display:flex; gap:6px; align-items:center; justify-content:center; margin-top:6px; }
+    .set-btn { width:28px; height:28px; border-radius:50%; background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.3); color:var(--gold); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+    .set-btn:hover { background:rgba(201,168,76,0.2); }
+
+    /* Multiplier display */
+    .mult-display { text-align:center; margin-bottom:20px; }
+    .mult-label { font-size:10px; letter-spacing:3px; color:rgba(201,168,76,0.4); text-transform:uppercase; margin-bottom:4px; }
+    .mult-val { font-family:'Cinzel',serif; font-size:32px; color:#2ecc71; transition:all 0.3s; }
+
+    /* Grid */
+    .mines-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:24px; }
+    .mine-cell {
+      aspect-ratio:1; border-radius:6px; cursor:pointer;
+      background:rgba(255,255,255,0.06); border:1px solid rgba(201,168,76,0.15);
+      display:flex; align-items:center; justify-content:center;
+      font-size:28px; transition:all 0.2s; position:relative;
+      user-select:none;
+    }
+    .mine-cell:hover:not(.revealed) { background:rgba(201,168,76,0.12); border-color:rgba(201,168,76,0.4); transform:scale(1.04); }
+    .mine-cell.gem { background:rgba(46,204,113,0.15); border-color:#2ecc71; cursor:default; animation:gemPop 0.3s ease; }
+    @keyframes gemPop { from{transform:scale(0.6)} to{transform:scale(1)} }
+    .mine-cell.mine-hit { background:rgba(231,76,60,0.2); border-color:#e74c3c; cursor:default; animation:mineExp 0.3s ease; }
+    @keyframes mineExp { 0%{transform:scale(1)} 40%{transform:scale(1.3)} 100%{transform:scale(1)} }
+    .mine-cell.mine-show { background:rgba(231,76,60,0.08); border-color:rgba(231,76,60,0.2); cursor:default; }
+    .mine-cell.locked { cursor:default; }
+
+    /* Buttons */
+    .btn-row { display:flex; gap:12px; }
+    .start-btn { flex:1; padding:14px; background:linear-gradient(135deg,#a07010,var(--gold)); border:none; border-radius:4px; color:#1a0f00; font-family:'Cinzel',serif; font-size:13px; font-weight:700; letter-spacing:3px; cursor:pointer; transition:all 0.3s; box-shadow:0 4px 20px rgba(201,168,76,0.3); }
+    .start-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,168,76,0.5); }
+    .cashout-btn { flex:1; padding:14px; background:linear-gradient(135deg,#0f5a22,#1a8a35); border:none; border-radius:4px; color:#fff; font-family:'Cinzel',serif; font-size:13px; font-weight:700; letter-spacing:3px; cursor:pointer; transition:all 0.3s; box-shadow:0 4px 20px rgba(46,204,113,0.2); }
+    .cashout-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 30px rgba(46,204,113,0.4); }
+    .cashout-btn:disabled { opacity:0.3; cursor:not-allowed; transform:none; }
+
+    /* Chip row */
+    .chip-row { display:flex; gap:10px; justify-content:center; margin-bottom:12px; }
+    .chip-b { width:50px; height:50px; border-radius:50%; border:3px solid; display:flex; align-items:center; justify-content:center; font-family:'Cinzel',serif; font-size:10px; font-weight:700; cursor:pointer; transition:all 0.25s; }
+    .chip-b:hover { transform:translateY(-3px) scale(1.08); }
+    .c5{background:#1a3a6b;border-color:#4a7ad4;color:#8ab0ff} .c25{background:#1a4d1a;border-color:#4aab4a;color:#80d880} .c50{background:#4d1a1a;border-color:#c04a4a;color:#ff8080} .c100{background:#3d2800;border-color:#c9a84c;color:#f0d080}
+    .bet-disp { text-align:center; font-family:'Cinzel',serif; font-size:16px; color:var(--gold); margin-bottom:16px; }
+
+    .result-banner { text-align:center; font-family:'Cinzel',serif; font-size:20px; letter-spacing:2px; padding:12px; border-radius:4px; margin-bottom:16px; display:none; }
+    .result-win  { background:rgba(46,204,113,0.15); border:1px solid rgba(46,204,113,0.4); color:#2ecc71; display:block; }
+    .result-loss { background:rgba(231,76,60,0.15); border:1px solid rgba(231,76,60,0.4); color:#e74c3c; display:block; }
+
+    .stats-row { display:flex; justify-content:center; gap:40px; margin-top:20px; padding-top:20px; border-top:1px solid rgba(201,168,76,0.1); }
+    .stat { text-align:center; }
+    .stat-v { font-family:'Cinzel',serif; font-size:20px; color:var(--gold); }
+    .stat-l { font-size:9px; letter-spacing:2px; color:rgba(201,168,76,0.35); text-transform:uppercase; margin-top:2px; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><span>♛</span><span>Royal Casino</span></div>
+  <button class="nav-back" onclick="window.location.href='lobby.html'">← Volver al Lobby</button>
+  <div class="nav-balance">Balance: $<span id="navBal">5,000</span></div>
+</nav>
+
+<div class="wrap">
+  <div class="title">💣 Campo Minado</div>
+
+  <div class="mines-panel">
+    <!-- Mines count control -->
+    <div class="settings-row">
+      <div class="setting-box">
+        <div class="set-label">Minas</div>
+        <div class="set-val" id="mineCount">5</div>
+        <div class="set-ctrl">
+          <button class="set-btn" onclick="changeMines(-1)">−</button>
+          <button class="set-btn" onclick="changeMines(1)">+</button>
+        </div>
+      </div>
+      <div class="setting-box">
+        <div class="set-label">Gemas Seguras</div>
+        <div class="set-val" id="safeCount">20</div>
+      </div>
+    </div>
+
+    <!-- Multiplier -->
+    <div class="mult-display">
+      <div class="mult-label">Multiplicador Actual</div>
+      <div class="mult-val" id="multVal">×1.00</div>
+    </div>
+
+    <!-- Grid -->
+    <div class="mines-grid" id="minesGrid"></div>
+
+    <!-- Bet chips -->
+    <div class="chip-row">
+      <div class="chip-b c5" onclick="addBet(5)">$5</div>
+      <div class="chip-b c25" onclick="addBet(25)">$25</div>
+      <div class="chip-b c50" onclick="addBet(50)">$50</div>
+      <div class="chip-b c100" onclick="addBet(100)">$100</div>
+    </div>
+    <div class="bet-disp">Apuesta: $<span id="betVal">0</span></div>
+
+    <div class="result-banner" id="resultBanner"></div>
+
+    <div class="btn-row">
+      <button class="start-btn" id="startBtn" onclick="startGame()">💣 Iniciar Juego</button>
+      <button class="cashout-btn" id="cashoutBtn" onclick="cashout()" disabled>💰 Cobrar</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-v" id="balVal">$5,000</div><div class="stat-l">Balance</div></div>
+      <div class="stat"><div class="stat-v" id="gemsVal">0</div><div class="stat-l">Gemas</div></div>
+      <div class="stat"><div class="stat-v" id="bigWinVal">$0</div><div class="stat-l">Mayor Premio</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GRID_SIZE=25;
+let balance=5000, bet=0, mines=5, minePositions=[], revealed=[], gameActive=false, gemsFound=0, bigWin=0;
+
+function changeMines(d) {
+  if(gameActive) return;
+  mines=Math.max(1,Math.min(20,mines+d));
+  document.getElementById('mineCount').textContent=mines;
+  document.getElementById('safeCount').textContent=GRID_SIZE-mines;
+  updateMult();
+}
+
+function addBet(amt) {
+  if(gameActive) return;
+  if(bet+amt>balance) return;
+  bet+=amt;
+  document.getElementById('betVal').textContent=bet.toLocaleString('es-CO');
+}
+
+function calcMult(gems) {
+  if(gems===0) return 1;
+  // House edge multiplier based on mines count and gems revealed
+  const safe=GRID_SIZE-mines;
+  let mult=1;
+  for(let i=0;i<gems;i++) {
+    mult *= (GRID_SIZE-mines-i)/(GRID_SIZE-i);
+  }
+  return Math.max(1, (1/mult)*0.97);
+}
+
+function updateMult() {
+  document.getElementById('multVal').textContent='×'+calcMult(gemsFound).toFixed(2);
+}
+
+function buildGrid() {
+  const grid=document.getElementById('minesGrid');
+  grid.innerHTML='';
+  for(let i=0;i<GRID_SIZE;i++){
+    const cell=document.createElement('div');
+    cell.className='mine-cell';
+    cell.dataset.idx=i;
+    cell.onclick=()=>clickCell(i);
+    grid.appendChild(cell);
+  }
+}
+
+function startGame() {
+  if(bet<=0){ alert('Coloca una apuesta'); return; }
+  if(bet>balance){ alert('Saldo insuficiente'); return; }
+  balance-=bet;
+  gameActive=true;
+  gemsFound=0;
+  revealed=new Array(GRID_SIZE).fill(false);
+
+  // Place mines
+  minePositions=[];
+  const positions=[...Array(GRID_SIZE).keys()];
+  for(let i=positions.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [positions[i],positions[j]]=[positions[j],positions[i]]; }
+  minePositions=positions.slice(0,mines);
+
+  buildGrid();
+  document.getElementById('resultBanner').style.display='none';
+  document.getElementById('startBtn').disabled=true;
+  document.getElementById('cashoutBtn').disabled=false;
+  document.querySelectorAll('.chip-b').forEach(c=>c.style.pointerEvents='none');
+  updateMult();
+  updateUI();
+}
+
+function clickCell(idx) {
+  if(!gameActive || revealed[idx]) return;
+  revealed[idx]=true;
+  const cell=document.querySelector(`[data-idx="${idx}"]`);
+
+  if(minePositions.includes(idx)){
+    // Boom!
+    cell.classList.add('mine-hit');
+    cell.textContent='💣';
+    gameActive=false;
+    // Reveal all mines
+    minePositions.forEach(mi=>{
+      if(!revealed[mi]){
+        const mc=document.querySelector(`[data-idx="${mi}"]`);
+        mc.classList.add('mine-show');
+        mc.textContent='💣';
+      }
+    });
+    showBanner('¡MINA! Perdiste $'+bet.toLocaleString('es-CO'),'loss');
+    document.getElementById('startBtn').disabled=false;
+    document.getElementById('cashoutBtn').disabled=true;
+    document.querySelectorAll('.mine-cell').forEach(c=>c.classList.add('locked'));
+    document.querySelectorAll('.chip-b').forEach(c=>c.style.pointerEvents='auto');
+    bet=0; document.getElementById('betVal').textContent='0';
+    updateUI();
+  } else {
+    // Gem!
+    cell.classList.add('gem');
+    cell.textContent='💎';
+    gemsFound++;
+    updateMult();
+    // Check win all
+    if(gemsFound===GRID_SIZE-mines){
+      cashout();
+    }
+  }
+}
+
+function cashout() {
+  if(!gameActive) return;
+  const mult=calcMult(gemsFound);
+  const prize=Math.floor(bet*mult);
+  balance+=prize;
+  if(prize>bigWin) bigWin=prize;
+  gameActive=false;
+  // Reveal remaining mines
+  minePositions.forEach(mi=>{
+    if(!revealed[mi]){
+      const mc=document.querySelector(`[data-idx="${mi}"]`);
+      mc.classList.add('mine-show');
+      mc.textContent='💣';
+    }
+  });
+  showBanner('¡COBRADO! +$'+(prize-bet).toLocaleString('es-CO')+' (×'+mult.toFixed(2)+')', 'win');
+  document.getElementById('startBtn').disabled=false;
+  document.getElementById('cashoutBtn').disabled=true;
+  document.querySelectorAll('.mine-cell').forEach(c=>c.classList.add('locked'));
+  document.querySelectorAll('.chip-b').forEach(c=>c.style.pointerEvents='auto');
+  bet=0; document.getElementById('betVal').textContent='0';
+  updateUI();
+}
+
+function showBanner(msg, type) {
+  const b=document.getElementById('resultBanner');
+  b.textContent=msg; b.className='result-banner result-'+type;
+}
+
+function updateUI() {
+  document.getElementById('balVal').textContent='$'+balance.toLocaleString('es-CO');
+  document.getElementById('navBal').textContent=balance.toLocaleString('es-CO');
+  document.getElementById('gemsVal').textContent=gemsFound;
+  document.getElementById('bigWinVal').textContent='$'+bigWin.toLocaleString('es-CO');
+}
+
+buildGrid(); updateUI(); updateMult();
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Royal Casino – Slots Clásicas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --gold:#c9a84c; --gold-light:#f0d080; --gold-dark:#7a5c1e; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#080808; color:#e8dcc8; font-family:'Lato',sans-serif; min-height:100vh; }
+    body::before { content:''; position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 30%, rgba(100,0,80,0.15) 0%, transparent 60%); }
+    nav { position:sticky; top:0; z-index:100; background:rgba(5,5,5,0.96); border-bottom:1px solid rgba(201,168,76,0.2); padding:0 32px; display:flex; align-items:center; justify-content:space-between; height:64px; backdrop-filter:blur(20px); }
+    .nav-logo { display:flex; align-items:center; gap:10px; }
+    .nav-logo span:first-child { font-size:24px; }
+    .nav-logo span:last-child { font-family:'Cinzel',serif; font-size:18px; background:linear-gradient(135deg,var(--gold-light),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:3px; }
+    .nav-back { padding:8px 20px; background:none; border:1px solid rgba(201,168,76,0.25); border-radius:2px; color:rgba(201,168,76,0.6); font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; cursor:pointer; transition:all 0.3s; }
+    .nav-back:hover { color:var(--gold); border-color:var(--gold); }
+    .nav-balance { font-family:'Cinzel',serif; color:var(--gold); font-size:15px; }
+
+    .wrap { position:relative; z-index:1; max-width:640px; margin:0 auto; padding:32px 24px; }
+    .title { font-family:'Cinzel',serif; font-size:28px; color:var(--gold); text-align:center; letter-spacing:5px; margin-bottom:32px; }
+
+    .machine {
+      background:linear-gradient(160deg,rgba(30,10,40,0.97),rgba(8,8,8,0.99));
+      border:2px solid rgba(201,168,76,0.3); border-radius:16px; padding:32px;
+      box-shadow:0 0 0 1px rgba(201,168,76,0.08), 0 30px 80px rgba(0,0,0,0.8), 0 0 60px rgba(120,0,100,0.1);
+    }
+
+    /* Reels */
+    .reels-container {
+      background:#0a0a0a; border:2px solid rgba(201,168,76,0.25); border-radius:8px;
+      padding:12px; margin-bottom:24px; position:relative;
+      box-shadow:inset 0 4px 20px rgba(0,0,0,0.8);
+    }
+    .reels-row { display:flex; gap:8px; }
+    .reel {
+      flex:1; height:120px; overflow:hidden; border-radius:4px;
+      background:#111; border:1px solid rgba(201,168,76,0.15);
+      position:relative; display:flex; align-items:center; justify-content:center;
+    }
+    .reel-inner { display:flex; flex-direction:column; align-items:center; transition:none; }
+    .reel-symbol { font-size:52px; line-height:1; height:80px; display:flex; align-items:center; justify-content:center; width:100%; }
+    /* Win line overlay */
+    .win-line { position:absolute; left:0; right:0; height:4px; background:linear-gradient(90deg,transparent,var(--gold),transparent); opacity:0; top:50%; transform:translateY(-50%); transition:opacity 0.3s; pointer-events:none; z-index:5; }
+    .win-line.active { opacity:1; animation:linePulse 0.6s ease infinite alternate; }
+    @keyframes linePulse { from{opacity:0.4} to{opacity:1} }
+
+    /* Paylines indicator */
+    .paylines { text-align:center; font-size:10px; letter-spacing:2px; color:rgba(201,168,76,0.35); margin-bottom:20px; text-transform:uppercase; }
+
+    /* Bet controls */
+    .bet-controls { display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:20px; }
+    .bet-label { font-family:'Cinzel',serif; font-size:11px; letter-spacing:3px; color:rgba(201,168,76,0.5); text-transform:uppercase; }
+    .bet-val { font-family:'Cinzel',serif; font-size:24px; color:var(--gold); min-width:60px; text-align:center; }
+    .bet-btn { width:36px; height:36px; border-radius:50%; background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.3); color:var(--gold); font-size:18px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; }
+    .bet-btn:hover { background:rgba(201,168,76,0.2); transform:scale(1.1); }
+
+    /* Spin button */
+    .spin-btn { width:100%; padding:18px; background:linear-gradient(135deg,#a07010,var(--gold),#a07010); border:none; border-radius:6px; color:#1a0f00; font-family:'Cinzel',serif; font-size:16px; font-weight:700; letter-spacing:4px; cursor:pointer; transition:all 0.3s; box-shadow:0 4px 24px rgba(201,168,76,0.3); position:relative; overflow:hidden; }
+    .spin-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,0.25) 50%,transparent 70%); transform:translateX(-100%); transition:transform 0.5s; }
+    .spin-btn:hover::before { transform:translateX(100%); }
+    .spin-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 32px rgba(201,168,76,0.5); }
+    .spin-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+    /* Result */
+    .result-msg { text-align:center; font-family:'Cinzel',serif; font-size:22px; letter-spacing:3px; min-height:36px; margin:16px 0 0; transition:all 0.3s; }
+    .result-msg.win  { color:#2ecc71; text-shadow:0 0 20px rgba(46,204,113,0.5); }
+    .result-msg.loss { color:rgba(201,168,76,0.3); }
+
+    /* Stats */
+    .stats-row { display:flex; justify-content:center; gap:40px; margin-top:24px; border-top:1px solid rgba(201,168,76,0.1); padding-top:20px; }
+    .stat { text-align:center; }
+    .stat-v { font-family:'Cinzel',serif; font-size:20px; color:var(--gold); }
+    .stat-l { font-size:9px; letter-spacing:2px; color:rgba(201,168,76,0.35); text-transform:uppercase; margin-top:2px; }
+
+    /* Paytable */
+    .paytable { margin-top:24px; background:rgba(0,0,0,0.4); border:1px solid rgba(201,168,76,0.1); border-radius:6px; padding:16px; }
+    .paytable-title { font-family:'Cinzel',serif; font-size:11px; letter-spacing:3px; color:rgba(201,168,76,0.4); text-align:center; margin-bottom:12px; text-transform:uppercase; }
+    .pay-row { display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid rgba(201,168,76,0.05); }
+    .pay-row:last-child { border:none; }
+    .pay-symbols { font-size:20px; letter-spacing:4px; }
+    .pay-mult { font-family:'Cinzel',serif; font-size:13px; color:var(--gold); }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><span>♛</span><span>Royal Casino</span></div>
+  <button class="nav-back" onclick="window.location.href='lobby.html'">← Volver al Lobby</button>
+  <div class="nav-balance">Balance: $<span id="navBal">5,000</span></div>
+</nav>
+
+<div class="wrap">
+  <div class="title">🍒 Frutas Clásicas 🍒</div>
+
+  <div class="machine">
+    <div class="reels-container">
+      <div class="reels-row" id="reelsRow">
+        <div class="reel" id="r0"><div class="reel-inner"><div class="reel-symbol" id="s0">🍒</div></div></div>
+        <div class="reel" id="r1"><div class="reel-inner"><div class="reel-symbol" id="s1">🍒</div></div></div>
+        <div class="reel" id="r2"><div class="reel-inner"><div class="reel-symbol" id="s2">🍒</div></div></div>
+      </div>
+      <div class="win-line" id="winLine"></div>
+    </div>
+
+    <div class="paylines">— Línea central activa —</div>
+
+    <div class="bet-controls">
+      <button class="bet-btn" onclick="changeBet(-5)">−</button>
+      <div>
+        <div class="bet-label">Apuesta</div>
+        <div class="bet-val">$<span id="betVal">10</span></div>
+      </div>
+      <button class="bet-btn" onclick="changeBet(5)">+</button>
+    </div>
+
+    <button class="spin-btn" id="spinBtn" onclick="doSpin()">🎰 GIRAR</button>
+
+    <div class="result-msg" id="resultMsg"></div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-v" id="balVal">$5,000</div><div class="stat-l">Balance</div></div>
+      <div class="stat"><div class="stat-v" id="spinsVal">0</div><div class="stat-l">Giros</div></div>
+      <div class="stat"><div class="stat-v" id="bigWinVal">$0</div><div class="stat-l">Mayor Premio</div></div>
+    </div>
+
+    <div class="paytable">
+      <div class="paytable-title">Tabla de Pagos</div>
+      <div class="pay-row"><span class="pay-symbols">💎💎💎</span><span class="pay-mult">×50</span></div>
+      <div class="pay-row"><span class="pay-symbols">7️⃣7️⃣7️⃣</span><span class="pay-mult">×25</span></div>
+      <div class="pay-row"><span class="pay-symbols">🔔🔔🔔</span><span class="pay-mult">×15</span></div>
+      <div class="pay-row"><span class="pay-symbols">⭐⭐⭐</span><span class="pay-mult">×10</span></div>
+      <div class="pay-row"><span class="pay-symbols">🍋🍋🍋</span><span class="pay-mult">×5</span></div>
+      <div class="pay-row"><span class="pay-symbols">🍒🍒🍒</span><span class="pay-mult">×3</span></div>
+      <div class="pay-row"><span class="pay-symbols">🍒🍒 ✦</span><span class="pay-mult">×1</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SYMBOLS = ['🍒','🍒','🍒','🍋','🍋','⭐','⭐','🔔','🔔','7️⃣','💎'];
+const PAYOUTS = [
+  { combo:['💎','💎','💎'], mult:50 },
+  { combo:['7️⃣','7️⃣','7️⃣'], mult:25 },
+  { combo:['🔔','🔔','🔔'], mult:15 },
+  { combo:['⭐','⭐','⭐'], mult:10 },
+  { combo:['🍋','🍋','🍋'], mult:5 },
+  { combo:['🍒','🍒','🍒'], mult:3 },
+];
+
+let balance=5000, bet=10, spins=0, bigWin=0, spinning=false;
+
+function randSymbol() { return SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]; }
+function changeBet(d) {
+  if(spinning) return;
+  bet=Math.max(5,Math.min(500,bet+d));
+  document.getElementById('betVal').textContent=bet;
+}
+
+function doSpin() {
+  if(spinning || balance<bet) return;
+  spinning=true;
+  balance-=bet; spins++;
+  updateUI();
+  document.getElementById('spinBtn').disabled=true;
+  document.getElementById('winLine').classList.remove('active');
+  document.getElementById('resultMsg').textContent='';
+  document.getElementById('resultMsg').className='result-msg';
+
+  // Animate reels
+  const results=[randSymbol(), randSymbol(), randSymbol()];
+  const slots=['s0','s1','s2'];
+  let done=0;
+
+  slots.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    let count=0, maxCount=8+i*4;
+    const interval=setInterval(()=>{
+      el.textContent=randSymbol();
+      count++;
+      if(count>=maxCount){
+        clearInterval(interval);
+        el.textContent=results[i];
+        done++;
+        if(done===3) resolveResult(results);
+      }
+    }, 60);
+  });
+}
+
+function resolveResult(res) {
+  spinning=false;
+  document.getElementById('spinBtn').disabled=false;
+
+  let winMult=0;
+  for(let p of PAYOUTS){
+    if(res[0]===p.combo[0] && res[1]===p.combo[1] && res[2]===p.combo[2]){ winMult=p.mult; break; }
+  }
+  // Two cherries
+  if(winMult===0 && res[0]==='🍒' && res[1]==='🍒') winMult=1;
+
+  const msg=document.getElementById('resultMsg');
+  const wl=document.getElementById('winLine');
+
+  if(winMult>0){
+    const prize=bet*winMult;
+    balance+=prize;
+    if(prize>bigWin) bigWin=prize;
+    msg.textContent='¡GANASTE! +$'+prize.toLocaleString('es-CO')+(winMult>=10?' 🎉':'');
+    msg.className='result-msg win';
+    wl.classList.add('active');
+    setTimeout(()=>wl.classList.remove('active'),3000);
+  } else {
+    msg.textContent='Sin premio esta vez...';
+    msg.className='result-msg loss';
+  }
+  updateUI();
+}
+
+function updateUI() {
+  document.getElementById('balVal').textContent='$'+balance.toLocaleString('es-CO');
+  document.getElementById('navBal').textContent=balance.toLocaleString('es-CO');
+  document.getElementById('spinsVal').textContent=spins;
+  document.getElementById('bigWinVal').textContent='$'+bigWin.toLocaleString('es-CO');
+}
+updateUI();
+</script>
+</body>
+</html>

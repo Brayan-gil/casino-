@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Royal Casino – Keno Místico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --gold:#c9a84c; --gold-light:#f0d080; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#080808; color:#e8dcc8; font-family:'Lato',sans-serif; min-height:100vh; }
+    body::before { content:''; position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 40%, rgba(60,0,100,0.15) 0%, transparent 60%); }
+    nav { position:sticky; top:0; z-index:100; background:rgba(5,5,5,0.96); border-bottom:1px solid rgba(201,168,76,0.2); padding:0 32px; display:flex; align-items:center; justify-content:space-between; height:64px; backdrop-filter:blur(20px); }
+    .nav-logo { display:flex; align-items:center; gap:10px; }
+    .nav-logo span:first-child { font-size:24px; }
+    .nav-logo span:last-child { font-family:'Cinzel',serif; font-size:18px; background:linear-gradient(135deg,var(--gold-light),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:3px; }
+    .nav-back { padding:8px 20px; background:none; border:1px solid rgba(201,168,76,0.25); border-radius:2px; color:rgba(201,168,76,0.6); font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; cursor:pointer; transition:all 0.3s; }
+    .nav-back:hover { color:var(--gold); border-color:var(--gold); }
+    .nav-balance { font-family:'Cinzel',serif; color:var(--gold); font-size:15px; }
+
+    .wrap { position:relative; z-index:1; max-width:750px; margin:0 auto; padding:32px 24px; }
+    .title { font-family:'Cinzel',serif; font-size:28px; color:var(--gold); text-align:center; letter-spacing:5px; margin-bottom:32px; }
+
+    .keno-panel { background:linear-gradient(160deg,rgba(20,0,30,0.97),rgba(8,8,8,0.99)); border:2px solid rgba(201,168,76,0.2); border-radius:16px; padding:28px; box-shadow:0 30px 80px rgba(0,0,0,0.8); }
+
+    /* Number grid */
+    .num-grid { display:grid; grid-template-columns:repeat(10,1fr); gap:6px; margin-bottom:20px; }
+    .keno-num {
+      aspect-ratio:1; border-radius:6px; display:flex; align-items:center; justify-content:center;
+      font-family:'Cinzel',serif; font-size:12px; font-weight:600; cursor:pointer;
+      background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.12);
+      transition:all 0.2s; user-select:none;
+    }
+    .keno-num:hover { background:rgba(201,168,76,0.1); border-color:rgba(201,168,76,0.4); }
+    .keno-num.picked { background:rgba(100,50,200,0.3); border-color:#9060f0; color:#c0a0ff; }
+    .keno-num.drawn  { background:rgba(201,168,76,0.2); border-color:var(--gold); color:var(--gold); animation:ballDraw 0.4s ease; }
+    .keno-num.match  { background:rgba(46,204,113,0.25); border-color:#2ecc71; color:#2ecc71; animation:ballDraw 0.4s ease; }
+    @keyframes ballDraw { from{transform:scale(0.6);opacity:0} to{transform:scale(1);opacity:1} }
+
+    .picks-info { text-align:center; font-family:'Cinzel',serif; font-size:13px; letter-spacing:3px; color:rgba(201,168,76,0.5); margin-bottom:20px; }
+    .picks-info strong { color:var(--gold); }
+
+    /* Paytable */
+    .paytable-mini { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:20px; }
+    .pt-chip { padding:6px 12px; border-radius:4px; background:rgba(0,0,0,0.3); border:1px solid rgba(201,168,76,0.1); font-size:10px; letter-spacing:1px; color:rgba(201,168,76,0.5); text-align:center; }
+    .pt-chip strong { color:var(--gold); display:block; font-size:13px; }
+
+    /* Bet */
+    .chip-row { display:flex; gap:10px; justify-content:center; margin-bottom:12px; }
+    .chip-b { width:50px; height:50px; border-radius:50%; border:3px solid; display:flex; align-items:center; justify-content:center; font-family:'Cinzel',serif; font-size:10px; font-weight:700; cursor:pointer; transition:all 0.25s; }
+    .chip-b:hover { transform:translateY(-3px) scale(1.08); }
+    .c5{background:#1a3a6b;border-color:#4a7ad4;color:#8ab0ff} .c25{background:#1a4d1a;border-color:#4aab4a;color:#80d880} .c50{background:#4d1a1a;border-color:#c04a4a;color:#ff8080} .c100{background:#3d2800;border-color:#c9a84c;color:#f0d080}
+    .bet-disp { text-align:center; font-family:'Cinzel',serif; font-size:16px; color:var(--gold); margin-bottom:16px; }
+
+    /* Buttons */
+    .btn-row { display:flex; gap:12px; }
+    .draw-btn { flex:2; padding:14px; background:linear-gradient(135deg,#a07010,var(--gold)); border:none; border-radius:4px; color:#1a0f00; font-family:'Cinzel',serif; font-size:13px; font-weight:700; letter-spacing:3px; cursor:pointer; transition:all 0.3s; box-shadow:0 4px 20px rgba(201,168,76,0.3); }
+    .draw-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,168,76,0.5); }
+    .draw-btn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+    .clear-btn2 { flex:1; padding:14px; background:none; border:1px solid rgba(201,168,76,0.2); border-radius:4px; color:rgba(201,168,76,0.5); font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; cursor:pointer; transition:all 0.3s; }
+    .clear-btn2:hover { color:var(--gold); border-color:rgba(201,168,76,0.4); }
+
+    .result-banner { text-align:center; font-family:'Cinzel',serif; font-size:22px; letter-spacing:3px; padding:14px; border-radius:4px; margin:16px 0; display:none; }
+    .result-win  { background:rgba(46,204,113,0.15); border:1px solid rgba(46,204,113,0.4); color:#2ecc71; display:block; }
+    .result-loss { background:rgba(231,76,60,0.15); border:1px solid rgba(231,76,60,0.4); color:#e74c3c; display:block; }
+    .result-info { background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.2); color:var(--gold); display:block; }
+
+    .stats-row { display:flex; justify-content:center; gap:40px; margin-top:20px; padding-top:20px; border-top:1px solid rgba(201,168,76,0.1); }
+    .stat { text-align:center; }
+    .stat-v { font-family:'Cinzel',serif; font-size:20px; color:var(--gold); }
+    .stat-l { font-size:9px; letter-spacing:2px; color:rgba(201,168,76,0.35); text-transform:uppercase; margin-top:2px; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><span>♛</span><span>Royal Casino</span></div>
+  <button class="nav-back" onclick="window.location.href='lobby.html'">← Volver al Lobby</button>
+  <div class="nav-balance">Balance: $<span id="navBal">5,000</span></div>
+</nav>
+
+<div class="wrap">
+  <div class="title">🔮 Keno Místico</div>
+
+  <div class="keno-panel">
+    <div class="num-grid" id="numGrid"></div>
+    <div class="picks-info">Elige hasta <strong>10</strong> números · Seleccionados: <strong id="pickCount">0</strong></div>
+
+    <!-- Mini paytable based on 5 picks -->
+    <div class="paytable-mini">
+      <div class="pt-chip">3 aciertos<strong>×3</strong></div>
+      <div class="pt-chip">4 aciertos<strong>×7</strong></div>
+      <div class="pt-chip">5 aciertos<strong>×20</strong></div>
+      <div class="pt-chip">6 aciertos<strong>×60</strong></div>
+      <div class="pt-chip">7 aciertos<strong>×150</strong></div>
+      <div class="pt-chip">8+ aciertos<strong>×500</strong></div>
+    </div>
+
+    <div class="chip-row">
+      <div class="chip-b c5" onclick="addBet(5)">$5</div>
+      <div class="chip-b c25" onclick="addBet(25)">$25</div>
+      <div class="chip-b c50" onclick="addBet(50)">$50</div>
+      <div class="chip-b c100" onclick="addBet(100)">$100</div>
+    </div>
+    <div class="bet-disp">Apuesta: $<span id="betVal">0</span></div>
+
+    <div class="result-banner" id="resultBanner"></div>
+
+    <div class="btn-row">
+      <button class="draw-btn" id="drawBtn" onclick="drawNumbers()">🔮 Sortear 20 Números</button>
+      <button class="clear-btn2" onclick="clearPicks()">Limpiar</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-v" id="balVal">$5,000</div><div class="stat-l">Balance</div></div>
+      <div class="stat"><div class="stat-v" id="gamesVal">0</div><div class="stat-l">Juegos</div></div>
+      <div class="stat"><div class="stat-v" id="bigWinVal">$0</div><div class="stat-l">Mayor Premio</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MAX_PICKS=10, DRAW_COUNT=20, TOTAL_NUMS=80;
+const PAYOUTS_TABLE={3:3,4:7,5:20,6:60,7:150,8:500,9:1000,10:5000};
+
+let balance=5000, bet=0, picks=new Set(), games=0, bigWin=0, drawing=false;
+
+// Build number grid
+function buildGrid() {
+  const grid=document.getElementById('numGrid');
+  grid.innerHTML='';
+  for(let i=1;i<=TOTAL_NUMS;i++){
+    const el=document.createElement('div');
+    el.className='keno-num';
+    el.textContent=i;
+    el.dataset.n=i;
+    el.onclick=()=>togglePick(i,el);
+    grid.appendChild(el);
+  }
+}
+
+function togglePick(n, el) {
+  if(drawing) return;
+  if(picks.has(n)){ picks.delete(n); el.classList.remove('picked'); }
+  else if(picks.size<MAX_PICKS){ picks.add(n); el.classList.add('picked'); }
+  document.getElementById('pickCount').textContent=picks.size;
+}
+
+function clearPicks() {
+  if(drawing) return;
+  picks.clear();
+  document.querySelectorAll('.keno-num').forEach(el=>el.className='keno-num');
+  document.getElementById('pickCount').textContent=0;
+  document.getElementById('resultBanner').style.display='none';
+}
+
+function addBet(amt) {
+  if(drawing) return;
+  if(bet+amt>balance) return;
+  bet+=amt;
+  document.getElementById('betVal').textContent=bet.toLocaleString('es-CO');
+}
+
+function drawNumbers() {
+  if(drawing) return;
+  if(picks.size<1){ showBanner('Elige al menos 1 número','info'); return; }
+  if(bet<=0){ showBanner('Coloca una apuesta','info'); return; }
+  if(bet>balance){ showBanner('Saldo insuficiente','loss'); return; }
+
+  drawing=true;
+  balance-=bet; games++;
+  document.getElementById('drawBtn').disabled=true;
+
+  // Reset colors but keep picks
+  document.querySelectorAll('.keno-num').forEach(el=>{
+    const n=parseInt(el.dataset.n);
+    el.className='keno-num'+(picks.has(n)?' picked':'');
+  });
+  document.getElementById('resultBanner').style.display='none';
+
+  // Random draw
+  const pool=[...Array(TOTAL_NUMS).keys()].map(i=>i+1);
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  const drawn=pool.slice(0,DRAW_COUNT);
+
+  // Animate draw
+  let idx=0;
+  const interval=setInterval(()=>{
+    if(idx>=drawn.length){
+      clearInterval(interval);
+      resolveGame(drawn);
+      return;
+    }
+    const n=drawn[idx];
+    const el=document.querySelector(`[data-n="${n}"]`);
+    if(picks.has(n)){ el.className='keno-num match'; }
+    else { el.className='keno-num drawn'; }
+    idx++;
+  }, 80);
+}
+
+function resolveGame(drawn) {
+  const matches=[...picks].filter(n=>drawn.includes(n)).length;
+  const mult=PAYOUTS_TABLE[Math.min(matches,10)]||0;
+  const prize=bet*mult;
+
+  if(prize>0){
+    balance+=prize;
+    if(prize>bigWin) bigWin=prize;
+    showBanner(`¡${matches} ACIERTOS! ×${mult} → +$${(prize-bet).toLocaleString('es-CO')}`,'win');
+  } else if(matches>0){
+    showBanner(`${matches} acierto${matches>1?'s':''} – Sin premio suficiente`,'loss');
+  } else {
+    showBanner('0 aciertos – ¡Mala suerte!','loss');
+  }
+
+  bet=0;
+  document.getElementById('betVal').textContent='0';
+  drawing=false;
+  document.getElementById('drawBtn').disabled=false;
+  updateUI();
+}
+
+function showBanner(msg, type) {
+  const b=document.getElementById('resultBanner');
+  b.textContent=msg; b.className='result-banner result-'+type;
+}
+
+function updateUI() {
+  document.getElementById('balVal').textContent='$'+balance.toLocaleString('es-CO');
+  document.getElementById('navBal').textContent=balance.toLocaleString('es-CO');
+  document.getElementById('gamesVal').textContent=games;
+  document.getElementById('bigWinVal').textContent='$'+bigWin.toLocaleString('es-CO');
+}
+
+buildGrid(); updateUI();
+</script>
+</body>
+</html>

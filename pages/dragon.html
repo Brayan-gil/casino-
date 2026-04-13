@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Royal Casino – Dragon Tiger</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --gold:#c9a84c; --gold-light:#f0d080; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#080808; color:#e8dcc8; font-family:'Lato',sans-serif; min-height:100vh; }
+    body::before { content:''; position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 30% 50%, rgba(120,40,0,0.15) 0%, transparent 55%), radial-gradient(ellipse at 70% 50%, rgba(0,0,80,0.15) 0%, transparent 55%); }
+    nav { position:sticky; top:0; z-index:100; background:rgba(5,5,5,0.96); border-bottom:1px solid rgba(201,168,76,0.2); padding:0 32px; display:flex; align-items:center; justify-content:space-between; height:64px; backdrop-filter:blur(20px); }
+    .nav-logo { display:flex; align-items:center; gap:10px; }
+    .nav-logo span:first-child { font-size:24px; }
+    .nav-logo span:last-child { font-family:'Cinzel',serif; font-size:18px; background:linear-gradient(135deg,var(--gold-light),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:3px; }
+    .nav-back { padding:8px 20px; background:none; border:1px solid rgba(201,168,76,0.25); border-radius:2px; color:rgba(201,168,76,0.6); font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; cursor:pointer; transition:all 0.3s; }
+    .nav-back:hover { color:var(--gold); border-color:var(--gold); }
+    .nav-balance { font-family:'Cinzel',serif; color:var(--gold); font-size:15px; }
+
+    .wrap { position:relative; z-index:1; max-width:700px; margin:0 auto; padding:32px 24px; }
+    .title { font-family:'Cinzel',serif; font-size:28px; color:var(--gold); text-align:center; letter-spacing:4px; margin-bottom:8px; }
+    .subtitle { text-align:center; font-size:11px; letter-spacing:4px; color:rgba(201,168,76,0.35); margin-bottom:32px; text-transform:uppercase; }
+
+    .dt-table { background:radial-gradient(ellipse at 50% 50%, #0f1a08, #080808 70%); border:2px solid rgba(201,168,76,0.2); border-radius:16px; padding:32px; box-shadow:0 30px 80px rgba(0,0,0,0.8); }
+
+    /* Bet buttons */
+    .bet-choices { display:flex; gap:16px; justify-content:center; margin-bottom:24px; }
+    .bc {
+      flex:1; max-width:180px; padding:20px 12px; border-radius:10px; border:2px solid;
+      cursor:pointer; text-align:center; transition:all 0.3s; font-family:'Cinzel',serif;
+    }
+    .bc-emoji { font-size:40px; margin-bottom:8px; }
+    .bc-name { font-size:16px; font-weight:700; letter-spacing:2px; margin-bottom:4px; }
+    .bc-pay { font-size:10px; letter-spacing:2px; opacity:0.6; text-transform:uppercase; }
+    .bc-dragon { border-color:rgba(231,76,60,0.4); color:#ff8080; background:rgba(100,10,10,0.3); }
+    .bc-tiger  { border-color:rgba(74,122,212,0.4); color:#8ab0ff; background:rgba(20,40,100,0.3); }
+    .bc-tie2   { border-color:rgba(201,168,76,0.4); color:var(--gold); background:rgba(60,40,0,0.3); }
+    .bc:hover, .bc.selected { transform:translateY(-4px) scale(1.03); }
+    .bc-dragon.selected { border-color:#e74c3c; background:rgba(231,76,60,0.15); box-shadow:0 0 20px rgba(231,76,60,0.2); }
+    .bc-tiger.selected  { border-color:#4a7ad4; background:rgba(74,122,212,0.15); box-shadow:0 0 20px rgba(74,122,212,0.2); }
+    .bc-tie2.selected   { border-color:var(--gold); background:rgba(201,168,76,0.1); box-shadow:0 0 20px rgba(201,168,76,0.2); }
+
+    /* Cards */
+    .cards-area { display:flex; gap:40px; justify-content:center; align-items:center; margin:28px 0; }
+    .side-box { text-align:center; }
+    .side-label { font-family:'Cinzel',serif; font-size:12px; letter-spacing:3px; color:rgba(201,168,76,0.45); margin-bottom:12px; text-transform:uppercase; }
+    .dt-card { width:80px; height:116px; border-radius:8px; background:#fff; border:2px solid #ddd; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:8px; font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,0.6); margin:0 auto; animation:dealCard 0.4s ease; }
+    @keyframes dealCard { from{opacity:0;transform:scale(0.5) rotateY(90deg)} to{opacity:1;transform:scale(1) rotateY(0)} }
+    .dt-card.red { color:#c0392b; }
+    .dt-card.black { color:#111; }
+    .dt-card.back { background:linear-gradient(135deg,#1a3a6b,#0d2040); border-color:#4a7ad4; }
+    .dt-card.back::after { content:'♛'; font-size:36px; color:rgba(201,168,76,0.5); display:flex; align-items:center; justify-content:center; height:100%; }
+    .dt-card .rank { font-size:16px; }
+    .dt-card .suit { font-size:28px; }
+    .dt-card .card-val { font-size:11px; margin-top:4px; color:rgba(100,100,100,0.7); font-weight:400; }
+
+    .vs-text { font-family:'Cinzel',serif; font-size:28px; color:rgba(201,168,76,0.3); }
+
+    /* Chips & bet */
+    .chip-row { display:flex; gap:10px; justify-content:center; margin-bottom:10px; }
+    .chip-b { width:50px; height:50px; border-radius:50%; border:3px solid; display:flex; align-items:center; justify-content:center; font-family:'Cinzel',serif; font-size:10px; font-weight:700; cursor:pointer; transition:all 0.25s; }
+    .chip-b:hover { transform:translateY(-3px) scale(1.08); }
+    .c5{background:#1a3a6b;border-color:#4a7ad4;color:#8ab0ff} .c25{background:#1a4d1a;border-color:#4aab4a;color:#80d880} .c50{background:#4d1a1a;border-color:#c04a4a;color:#ff8080} .c100{background:#3d2800;border-color:#c9a84c;color:#f0d080}
+    .bet-disp { text-align:center; font-family:'Cinzel',serif; font-size:18px; color:var(--gold); margin-bottom:16px; }
+
+    .deal-btn { width:100%; padding:16px; background:linear-gradient(135deg,#a07010,var(--gold)); border:none; border-radius:4px; color:#1a0f00; font-family:'Cinzel',serif; font-size:14px; font-weight:700; letter-spacing:4px; cursor:pointer; transition:all 0.3s; box-shadow:0 4px 20px rgba(201,168,76,0.3); }
+    .deal-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,168,76,0.5); }
+    .deal-btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+    .result-banner { text-align:center; font-family:'Cinzel',serif; font-size:24px; letter-spacing:3px; padding:14px; border-radius:4px; margin:16px 0; display:none; }
+    .result-win  { background:rgba(46,204,113,0.15); border:1px solid rgba(46,204,113,0.4); color:#2ecc71; display:block; }
+    .result-loss { background:rgba(231,76,60,0.15); border:1px solid rgba(231,76,60,0.4); color:#e74c3c; display:block; }
+    .result-push { background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.3); color:var(--gold); display:block; }
+
+    .stats-row { display:flex; justify-content:center; gap:40px; margin-top:20px; padding-top:20px; border-top:1px solid rgba(201,168,76,0.1); }
+    .stat { text-align:center; }
+    .stat-v { font-family:'Cinzel',serif; font-size:20px; color:var(--gold); }
+    .stat-l { font-size:9px; letter-spacing:2px; color:rgba(201,168,76,0.35); text-transform:uppercase; margin-top:2px; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><span>♛</span><span>Royal Casino</span></div>
+  <button class="nav-back" onclick="window.location.href='lobby.html'">← Volver al Lobby</button>
+  <div class="nav-balance">Balance: $<span id="navBal">5,000</span></div>
+</nav>
+
+<div class="wrap">
+  <div class="title">🐉 Dragon Tiger 🐯</div>
+  <div class="subtitle">El juego más rápido del casino</div>
+
+  <div class="dt-table">
+    <div class="bet-choices">
+      <div class="bc bc-dragon" id="bcDragon" onclick="selectBet('dragon')">
+        <div class="bc-emoji">🐉</div>
+        <div class="bc-name">Dragon</div>
+        <div class="bc-pay">Pago 1:1</div>
+      </div>
+      <div class="bc bc-tie2" id="bcTie2" onclick="selectBet('tie')">
+        <div class="bc-emoji">⚖️</div>
+        <div class="bc-name">Empate</div>
+        <div class="bc-pay">Pago 8:1</div>
+      </div>
+      <div class="bc bc-tiger" id="bcTiger" onclick="selectBet('tiger')">
+        <div class="bc-emoji">🐯</div>
+        <div class="bc-name">Tiger</div>
+        <div class="bc-pay">Pago 1:1</div>
+      </div>
+    </div>
+
+    <!-- Cards display -->
+    <div class="cards-area">
+      <div class="side-box">
+        <div class="side-label">🐉 Dragon</div>
+        <div id="dragonCard"><div class="dt-card back"></div></div>
+      </div>
+      <div class="vs-text">VS</div>
+      <div class="side-box">
+        <div class="side-label">🐯 Tiger</div>
+        <div id="tigerCard"><div class="dt-card back"></div></div>
+      </div>
+    </div>
+
+    <div class="chip-row">
+      <div class="chip-b c5" onclick="addBet(5)">$5</div>
+      <div class="chip-b c25" onclick="addBet(25)">$25</div>
+      <div class="chip-b c50" onclick="addBet(50)">$50</div>
+      <div class="chip-b c100" onclick="addBet(100)">$100</div>
+    </div>
+    <div class="bet-disp">Apuesta: $<span id="betVal">0</span></div>
+
+    <div class="result-banner" id="resultBanner"></div>
+
+    <button class="deal-btn" id="dealBtn" onclick="deal()">🃏 Repartir</button>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-v" id="balVal">$5,000</div><div class="stat-l">Balance</div></div>
+      <div class="stat"><div class="stat-v" id="rounVal">0</div><div class="stat-l">Rondas</div></div>
+      <div class="stat"><div class="stat-v" id="winsVal">0</div><div class="stat-l">Victorias</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUITS=['♠','♥','♦','♣'], RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const RED=['♥','♦'];
+const VALS={A:1,2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,'10':10,J:11,Q:12,K:13};
+
+let deck=[], balance=5000, bet=0, betType=null, rounds=0, wins=0;
+
+function shuffle() {
+  deck=[];
+  for(let d=0;d<8;d++) for(let s of SUITS) for(let r of RANKS) deck.push({rank:r,suit:s});
+  for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+}
+
+function selectBet(t) {
+  betType=t;
+  document.querySelectorAll('.bc').forEach(b=>b.classList.remove('selected'));
+  const map={dragon:'bcDragon',tiger:'bcTiger',tie:'bcTie2'};
+  document.getElementById(map[t]).classList.add('selected');
+}
+
+function addBet(amt) {
+  if(bet+amt>balance){ return; }
+  bet+=amt;
+  document.getElementById('betVal').textContent=bet.toLocaleString('es-CO');
+}
+
+function cardHTML(c) {
+  const isRed=RED.includes(c.suit);
+  return `<div class="dt-card ${isRed?'red':'black'}">
+    <div class="rank">${c.rank}</div>
+    <div class="suit">${c.suit}</div>
+    <div class="rank" style="transform:rotate(180deg)">${c.rank}</div>
+  </div>`;
+}
+
+function deal() {
+  if(!betType||bet<=0) { document.getElementById('resultBanner').textContent='Elige apuesta y monto'; document.getElementById('resultBanner').className='result-banner result-push'; return; }
+  if(bet>balance) return;
+  shuffle();
+
+  const dCard=deck.pop(), tCard=deck.pop();
+  document.getElementById('dragonCard').innerHTML=cardHTML(dCard);
+  document.getElementById('tigerCard').innerHTML=cardHTML(tCard);
+
+  const dVal=VALS[dCard.rank], tVal=VALS[tCard.rank];
+  rounds++;
+
+  let result='';
+  const winner = dVal>tVal ? 'dragon' : tVal>dVal ? 'tiger' : 'tie';
+
+  if(winner==='tie') {
+    if(betType==='tie'){ balance+=bet*8; result='¡EMPATE! +$'+(bet*8); showBanner(result,'win'); wins++; }
+    else { balance-=Math.floor(bet*0.5); result='Empate – Pierdes mitad -$'+Math.floor(bet*0.5); showBanner(result,'loss'); }
+  } else if(winner===betType) {
+    balance+=bet; result='¡GANASTE! +$'+bet; showBanner(result,'win'); wins++;
+  } else {
+    balance-=bet; result='Perdiste -$'+bet; showBanner(result,'loss');
+  }
+
+  bet=0; betType=null;
+  document.getElementById('betVal').textContent='0';
+  document.querySelectorAll('.bc').forEach(b=>b.classList.remove('selected'));
+  updateUI();
+}
+
+function showBanner(msg,type) {
+  const b=document.getElementById('resultBanner');
+  b.textContent=msg;
+  b.className='result-banner result-'+type;
+}
+
+function updateUI() {
+  document.getElementById('balVal').textContent='$'+balance.toLocaleString('es-CO');
+  document.getElementById('navBal').textContent=balance.toLocaleString('es-CO');
+  document.getElementById('rounVal').textContent=rounds;
+  document.getElementById('winsVal').textContent=wins;
+}
+shuffle(); updateUI();
+</script>
+</body>
+</html>

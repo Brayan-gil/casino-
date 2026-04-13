@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Royal Casino – Dados Reales</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --gold:#c9a84c; --gold-light:#f0d080; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#080808; color:#e8dcc8; font-family:'Lato',sans-serif; min-height:100vh; }
+    body::before { content:''; position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 40%, rgba(10,30,80,0.18) 0%, transparent 60%); }
+    nav { position:sticky; top:0; z-index:100; background:rgba(5,5,5,0.96); border-bottom:1px solid rgba(201,168,76,0.2); padding:0 32px; display:flex; align-items:center; justify-content:space-between; height:64px; backdrop-filter:blur(20px); }
+    .nav-logo { display:flex; align-items:center; gap:10px; }
+    .nav-logo span:first-child { font-size:24px; }
+    .nav-logo span:last-child { font-family:'Cinzel',serif; font-size:18px; background:linear-gradient(135deg,var(--gold-light),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:3px; }
+    .nav-back { padding:8px 20px; background:none; border:1px solid rgba(201,168,76,0.25); border-radius:2px; color:rgba(201,168,76,0.6); font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; cursor:pointer; transition:all 0.3s; }
+    .nav-back:hover { color:var(--gold); border-color:var(--gold); }
+    .nav-balance { font-family:'Cinzel',serif; color:var(--gold); font-size:15px; }
+
+    .wrap { position:relative; z-index:1; max-width:700px; margin:0 auto; padding:32px 24px; }
+    .title { font-family:'Cinzel',serif; font-size:28px; color:var(--gold); text-align:center; letter-spacing:5px; margin-bottom:32px; }
+
+    .craps-table { background:radial-gradient(ellipse at 50% 40%, #091a4a, #060810 70%); border:2px solid rgba(201,168,76,0.25); border-radius:16px; padding:32px; box-shadow:0 30px 80px rgba(0,0,0,0.8); }
+
+    /* Dice display */
+    .dice-area { display:flex; gap:24px; justify-content:center; margin-bottom:28px; }
+    .die {
+      width:80px; height:80px; border-radius:12px;
+      background:linear-gradient(135deg,#f8f8f0,#e0e0d0);
+      border:2px solid #ccc;
+      display:flex; align-items:center; justify-content:center;
+      font-size:44px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.8);
+      transition:transform 0.15s;
+    }
+    .die.rolling { animation:rollDie 0.1s ease infinite; }
+    @keyframes rollDie { 0%{transform:rotate(-8deg)} 50%{transform:rotate(8deg)} 100%{transform:rotate(-8deg)} }
+
+    .dice-total { text-align:center; font-family:'Cinzel',serif; font-size:42px; color:var(--gold); margin-bottom:4px; }
+    .dice-info  { text-align:center; font-size:12px; letter-spacing:3px; color:rgba(201,168,76,0.4); text-transform:uppercase; margin-bottom:24px; }
+
+    /* Point display */
+    .point-display { text-align:center; margin-bottom:24px; padding:12px; background:rgba(0,0,0,0.3); border:1px solid rgba(201,168,76,0.15); border-radius:6px; }
+    .point-label { font-size:10px; letter-spacing:3px; color:rgba(201,168,76,0.4); text-transform:uppercase; margin-bottom:4px; }
+    .point-val { font-family:'Cinzel',serif; font-size:28px; color:var(--gold); }
+
+    /* Bet types */
+    .bet-types { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:20px; }
+    .bet-type-btn { padding:10px 20px; border-radius:3px; border:1px solid rgba(201,168,76,0.2); background:rgba(0,0,0,0.3); color:rgba(232,220,200,0.6); font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; cursor:pointer; transition:all 0.25s; text-transform:uppercase; }
+    .bet-type-btn:hover { border-color:rgba(201,168,76,0.4); color:var(--gold); }
+    .bet-type-btn.selected { border-color:var(--gold); color:var(--gold); background:rgba(201,168,76,0.1); }
+
+    /* Chips & Bet */
+    .chip-row { display:flex; gap:10px; justify-content:center; margin-bottom:12px; }
+    .chip-b { width:50px; height:50px; border-radius:50%; border:3px solid; display:flex; align-items:center; justify-content:center; font-family:'Cinzel',serif; font-size:10px; font-weight:700; cursor:pointer; transition:all 0.25s; }
+    .chip-b:hover { transform:translateY(-3px) scale(1.08); }
+    .c5{background:#1a3a6b;border-color:#4a7ad4;color:#8ab0ff} .c25{background:#1a4d1a;border-color:#4aab4a;color:#80d880} .c50{background:#4d1a1a;border-color:#c04a4a;color:#ff8080} .c100{background:#3d2800;border-color:#c9a84c;color:#f0d080}
+    .bet-disp { text-align:center; font-family:'Cinzel',serif; font-size:18px; color:var(--gold); margin-bottom:16px; }
+
+    /* Roll btn */
+    .roll-btn { width:100%; padding:16px; background:linear-gradient(135deg,#a07010,var(--gold)); border:none; border-radius:4px; color:#1a0f00; font-family:'Cinzel',serif; font-size:14px; font-weight:700; letter-spacing:4px; cursor:pointer; transition:all 0.3s; box-shadow:0 4px 20px rgba(201,168,76,0.3); margin-bottom:8px; }
+    .roll-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,168,76,0.5); }
+    .roll-btn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+    .clear-btn { width:100%; padding:10px; background:none; border:1px solid rgba(201,168,76,0.2); border-radius:3px; color:rgba(201,168,76,0.4); font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; cursor:pointer; transition:all 0.3s; text-transform:uppercase; }
+    .clear-btn:hover { color:var(--gold); border-color:rgba(201,168,76,0.4); }
+
+    /* Result */
+    .result-banner { text-align:center; font-family:'Cinzel',serif; font-size:22px; letter-spacing:3px; padding:14px; border-radius:4px; margin:16px 0; display:none; }
+    .result-win  { background:rgba(46,204,113,0.15); border:1px solid rgba(46,204,113,0.4); color:#2ecc71; display:block; }
+    .result-loss { background:rgba(231,76,60,0.15); border:1px solid rgba(231,76,60,0.4); color:#e74c3c; display:block; }
+    .result-info { background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.2); color:var(--gold); display:block; }
+
+    .stats-row { display:flex; justify-content:center; gap:40px; margin-top:20px; padding-top:20px; border-top:1px solid rgba(201,168,76,0.1); }
+    .stat { text-align:center; }
+    .stat-v { font-family:'Cinzel',serif; font-size:20px; color:var(--gold); }
+    .stat-l { font-size:9px; letter-spacing:2px; color:rgba(201,168,76,0.35); text-transform:uppercase; margin-top:2px; }
+
+    /* Rules panel */
+    .rules { margin-top:20px; background:rgba(0,0,0,0.3); border:1px solid rgba(201,168,76,0.08); border-radius:6px; padding:16px; font-size:11px; color:rgba(232,220,200,0.4); line-height:1.8; letter-spacing:0.5px; }
+    .rules strong { color:rgba(201,168,76,0.6); }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><span>♛</span><span>Royal Casino</span></div>
+  <button class="nav-back" onclick="window.location.href='lobby.html'">← Volver al Lobby</button>
+  <div class="nav-balance">Balance: $<span id="navBal">5,000</span></div>
+</nav>
+
+<div class="wrap">
+  <div class="title">🎲 Dados Reales</div>
+  <div class="craps-table">
+
+    <!-- Dice -->
+    <div class="dice-area">
+      <div class="die" id="die1">⚀</div>
+      <div class="die" id="die2">⚀</div>
+    </div>
+    <div class="dice-total" id="diceTotal">–</div>
+    <div class="dice-info" id="diceInfo">Selecciona apuesta y tira los dados</div>
+
+    <!-- Point -->
+    <div class="point-display">
+      <div class="point-label">Punto Establecido</div>
+      <div class="point-val" id="pointVal">–</div>
+    </div>
+
+    <!-- Bet types -->
+    <div class="bet-types">
+      <div class="bet-type-btn" id="bt-pass" onclick="selectBetType('pass')">Pase (1:1)</div>
+      <div class="bet-type-btn" id="bt-nopass" onclick="selectBetType('nopass')">No Pase (1:1)</div>
+      <div class="bet-type-btn" id="bt-any7" onclick="selectBetType('any7')">Cualquier 7 (4:1)</div>
+      <div class="bet-type-btn" id="bt-any11" onclick="selectBetType('any11')">Cualquier 11 (15:1)</div>
+      <div class="bet-type-btn" id="bt-hardway" onclick="selectBetType('hardway')">Duro 4/6/8/10 (7:1)</div>
+    </div>
+
+    <!-- Chips -->
+    <div class="chip-row">
+      <div class="chip-b c5" onclick="addBet(5)">$5</div>
+      <div class="chip-b c25" onclick="addBet(25)">$25</div>
+      <div class="chip-b c50" onclick="addBet(50)">$50</div>
+      <div class="chip-b c100" onclick="addBet(100)">$100</div>
+    </div>
+    <div class="bet-disp">Apuesta: $<span id="betVal">0</span></div>
+
+    <div class="result-banner" id="resultBanner"></div>
+
+    <button class="roll-btn" id="rollBtn" onclick="rollDice()">🎲 Tirar Dados</button>
+    <button class="clear-btn" onclick="clearBet()">Limpiar Apuesta</button>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-v" id="balVal">$5,000</div><div class="stat-l">Balance</div></div>
+      <div class="stat"><div class="stat-v" id="rollsVal">0</div><div class="stat-l">Tiros</div></div>
+      <div class="stat"><div class="stat-v" id="winsVal">0</div><div class="stat-l">Ganancias</div></div>
+    </div>
+
+    <div class="rules">
+      <strong>Pase:</strong> Gana en 7 u 11 en la primera tirada. Pierde en 2, 3 o 12. Se establece un Punto en cualquier otro número. Luego debes tirar el Punto antes que el 7. ·
+      <strong>No Pase:</strong> Inverso del Pase. ·
+      <strong>Cualquier 7:</strong> Gana si la suma es 7. ·
+      <strong>Cualquier 11:</strong> Gana si la suma es 11. ·
+      <strong>Duro:</strong> Gana si tiras 2+2, 3+3, 4+4 o 5+5 antes de un 7.
+    </div>
+  </div>
+</div>
+
+<script>
+const DICE_FACES=['⚀','⚁','⚂','⚃','⚄','⚅'];
+let balance=5000, bet=0, betType=null, point=null, rolls=0, wins=0, rolling=false;
+
+function selectBetType(t) {
+  if(point!==null && (t==='pass'||t==='nopass')){ showResult('Ya hay un punto establecido','info'); return; }
+  betType=t;
+  document.querySelectorAll('.bet-type-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('bt-'+t).classList.add('selected');
+}
+function addBet(amt) {
+  if(rolling) return;
+  if(bet+amt>balance){ showResult('Saldo insuficiente','loss'); return; }
+  bet+=amt;
+  document.getElementById('betVal').textContent=bet.toLocaleString('es-CO');
+}
+function clearBet() { if(rolling) return; bet=0; betType=null; document.getElementById('betVal').textContent='0'; document.querySelectorAll('.bet-type-btn').forEach(b=>b.classList.remove('selected')); }
+
+function rollDice() {
+  if(rolling) return;
+  if(bet<=0||!betType){ showResult('Selecciona tipo y monto de apuesta','info'); return; }
+  if(bet>balance){ showResult('Saldo insuficiente','loss'); return; }
+  rolling=true;
+  document.getElementById('rollBtn').disabled=true;
+
+  const d1=document.getElementById('die1'), d2=document.getElementById('die2');
+  d1.classList.add('rolling'); d2.classList.add('rolling');
+
+  let count=0;
+  const iv=setInterval(()=>{
+    d1.textContent=DICE_FACES[Math.floor(Math.random()*6)];
+    d2.textContent=DICE_FACES[Math.floor(Math.random()*6)];
+    count++;
+    if(count>=14){
+      clearInterval(iv);
+      d1.classList.remove('rolling'); d2.classList.remove('rolling');
+      const v1=Math.floor(Math.random()*6)+1, v2=Math.floor(Math.random()*6)+1;
+      d1.textContent=DICE_FACES[v1-1]; d2.textContent=DICE_FACES[v2-1];
+      resolveRoll(v1,v2);
+    }
+  },80);
+}
+
+function resolveRoll(v1,v2) {
+  const total=v1+v2;
+  rolls++;
+  document.getElementById('diceTotal').textContent=total;
+  document.getElementById('rollsVal').textContent=rolls;
+
+  let result=null;
+
+  if(betType==='any7') {
+    if(total===7){ result='win'; }
+    else result='lose';
+  } else if(betType==='any11') {
+    if(total===11) result='win';
+    else result='lose';
+  } else if(betType==='hardway') {
+    if(v1===v2 && [4,6,8,10].includes(total)) result='win';
+    else if(total===7) result='lose';
+    else result='continue';
+  } else if(betType==='pass') {
+    if(point===null) {
+      if(total===7||total===11) result='win';
+      else if(total===2||total===3||total===12) result='lose';
+      else { point=total; document.getElementById('pointVal').textContent=total; document.getElementById('diceInfo').textContent='Punto: '+total+' · Tira de nuevo'; result='continue'; }
+    } else {
+      if(total===point) result='win';
+      else if(total===7) result='lose';
+      else result='continue';
+    }
+  } else if(betType==='nopass') {
+    if(point===null) {
+      if(total===2||total===3) result='win';
+      else if(total===12) { result='push'; }
+      else if(total===7||total===11) result='lose';
+      else { point=total; document.getElementById('pointVal').textContent=total; document.getElementById('diceInfo').textContent='Punto: '+total+' · Tira de nuevo'; result='continue'; }
+    } else {
+      if(total===7) result='win';
+      else if(total===point) result='lose';
+      else result='continue';
+    }
+  }
+
+  const mults = { pass:1, nopass:1, any7:4, any11:15, hardway:7 };
+  const mult = mults[betType]||1;
+
+  if(result==='win') {
+    const prize=bet*mult;
+    balance+=prize; wins++;
+    showResult('¡GANASTE! +$'+prize,'win');
+    resetBet();
+  } else if(result==='lose') {
+    balance-=bet;
+    showResult('Perdiste -$'+bet,'loss');
+    resetBet();
+  } else if(result==='push') {
+    showResult('Empate – Apuesta devuelta','info');
+    resetBet();
+  } else {
+    document.getElementById('diceInfo').textContent='Total: '+total+' · Sigue tirando (Punto: '+point+')';
+    showResult('Continúa – Total '+total,'info');
+  }
+
+  updateUI();
+  rolling=false;
+  document.getElementById('rollBtn').disabled=false;
+}
+
+function resetBet() {
+  bet=0; betType=null; point=null;
+  document.getElementById('betVal').textContent='0';
+  document.getElementById('pointVal').textContent='–';
+  document.querySelectorAll('.bet-type-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('diceInfo').textContent='Selecciona apuesta y tira los dados';
+}
+
+function showResult(msg, type) {
+  const b=document.getElementById('resultBanner');
+  b.textContent=msg;
+  b.className='result-banner result-'+type;
+}
+
+function updateUI() {
+  document.getElementById('balVal').textContent='$'+balance.toLocaleString('es-CO');
+  document.getElementById('navBal').textContent=balance.toLocaleString('es-CO');
+  document.getElementById('winsVal').textContent=wins;
+}
+updateUI();
+</script>
+</body>
+</html>
